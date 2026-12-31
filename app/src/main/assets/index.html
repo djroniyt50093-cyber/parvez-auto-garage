@@ -1,0 +1,1718 @@
+<!DOCTYPE html>
+<html lang="bn">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>পারভেজ অটো গ্যারেজ — অ্যাপ প্রিভিউ</title>
+  <style>
+    :root {
+      --stage-bg: linear-gradient(145deg, #d7e8e3 0%, #eef4f3 50%, #d8e5f2 100%);
+      --bg: #eef4f3;
+      --bg2: #ffffff;
+      --surface: #ffffff;
+      --surface-soft: #f1f6f5;
+      --border: #d9e6e2;
+      --border-strong: #c2d4ce;
+      --text: #0f1f1c;
+      --text-soft: #2e4540;
+      --muted: #5d7570;
+      --primary: #059669;
+      --primary-deep: #047857;
+      --primary-soft: #d1fae5;
+      --accent: #0284c7;
+      --accent-soft: #e0f2fe;
+      --gold: #d97706;
+      --gold-bg: #fef3c7;
+      --danger: #e11d48;
+      --danger-soft: #ffe4e6;
+      --font-scale: 1;
+      --ease-lux: cubic-bezier(0.22, 1, 0.36, 1);
+    }
+    [data-theme="dark"] {
+      --stage-bg: radial-gradient(circle at 20% 10%, #0e2e36 0%, #050c10 75%);
+      --bg: #08151b;
+      --bg2: #0f2630;
+      --surface: #13303b;
+      --surface-soft: #183a47;
+      --border: rgba(56, 224, 196, 0.2);
+      --border-strong: rgba(56, 224, 196, 0.36);
+      --text: #f0fdfa;
+      --text-soft: #c9e6e0;
+      --muted: #8fb4ad;
+      --primary: #10b981;
+      --primary-deep: #059669;
+      --primary-soft: rgba(16, 185, 129, 0.18);
+      --accent: #38bdf8;
+      --accent-soft: rgba(56, 189, 248, 0.16);
+      --gold: #fbbf24;
+      --gold-bg: rgba(251, 191, 36, 0.16);
+      --danger: #fb7185;
+      --danger-soft: rgba(244, 63, 94, 0.2);
+    }
+    [data-theme="navy"] {
+      --bg: #edf2fb;
+      --surface: #ffffff;
+      --surface-soft: #e8eef9;
+      --border: #d2def2;
+      --border-strong: #b8c9e8;
+      --primary: #2563eb;
+      --primary-deep: #1d4ed8;
+      --primary-soft: #dbeafe;
+    }
+    [data-theme="royal"] {
+      --bg: #f4effa;
+      --surface: #ffffff;
+      --surface-soft: #eee6f7;
+      --border: #dfd3f0;
+      --border-strong: #cbb6e6;
+      --primary: #7c3aed;
+      --primary-deep: #6d28d9;
+      --primary-soft: #ede9fe;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
+    html, body {
+      min-height: 100%;
+      font-family: 'Hind Siliguri', system-ui, -apple-system, 'Noto Sans Bengali', sans-serif;
+      background: var(--stage-bg);
+      color: var(--text);
+      font-size: calc(15px * var(--font-scale));
+      -webkit-font-smoothing: antialiased;
+    }
+
+    .outer-stage {
+      min-height: 100vh;
+      display: flex; align-items: center; justify-content: center; padding: 0;
+    }
+    .phone-frame {
+      width: 100%; max-width: 420px; height: min(860px, 94vh);
+      background: var(--bg);
+      border-radius: 38px;
+      border: 7px solid #1e293b;
+      box-shadow: 0 32px 90px rgba(15, 23, 42, 0.26), 0 0 0 1px rgba(255,255,255,0.65);
+      position: relative; overflow: hidden; display: flex; flex-direction: column;
+    }
+    @media (max-width: 480px) {
+      .outer-stage { padding: 0; }
+      .phone-frame { max-width: 100%; height: 100vh; border-radius: 0; border: none; box-shadow: none; }
+    }
+
+    /* Smooth, Calm Luxury Animations */
+    @keyframes screenEnter { 0% { opacity: 0; transform: translateY(16px); } 100% { opacity: 1; transform: translateY(0); } }
+    @keyframes backdropFade { 0% { opacity: 0; } 100% { opacity: 1; } }
+    @keyframes sheetRise { 0% { opacity: 0; transform: translateY(58px); } 100% { opacity: 1; transform: translateY(0); } }
+    @keyframes popDialog { 0% { opacity: 0; transform: scale(0.9); } 100% { opacity: 1; transform: scale(1); } }
+    @keyframes logoFloat { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-7px); } }
+    @keyframes gentleSpin { to { transform: rotate(360deg); } }
+
+    .screen { position: absolute; inset: 0; display: none; flex-direction: column; background: var(--bg); overflow-y: auto; z-index: 10; }
+    .screen.active { display: flex; animation: screenEnter 0.52s var(--ease-lux) forwards; }
+
+    /* 1. Splash */
+    #screen-splash {
+      align-items: center; justify-content: center; text-align: center; padding: 36px; z-index: 100;
+      background: linear-gradient(175deg, #ffffff 0%, #dcfce7 55%, #e0f2fe 100%);
+    }
+    [data-theme="dark"] #screen-splash { background: radial-gradient(circle at 50% 35%, #123640 0%, #061217 75%); }
+    .splash-logo-wrap {
+      width: 136px; height: 136px; border-radius: 34px; padding: 6px;
+      background: linear-gradient(135deg, #10b981, #06b6d4, #f59e0b);
+      box-shadow: 0 22px 46px rgba(5, 150, 105, 0.34), inset 0 2px 6px rgba(255,255,255,0.65);
+      margin-bottom: 24px;
+      animation: logoFloat 3.4s var(--ease-lux) infinite;
+    }
+    .splash-logo { width: 100%; height: 100%; border-radius: 28px; object-fit: cover; display: block; }
+    .splash-title { font-size: 1.78em; font-weight: 700; color: var(--primary-deep); margin-bottom: 6px; }
+    .splash-sub { color: var(--muted); font-size: 0.96em; margin-bottom: 34px; }
+    .loader-ring {
+      width: 38px; height: 38px; border-radius: 50%;
+      border: 3.5px solid rgba(5,150,105,0.2); border-top-color: var(--primary);
+      animation: gentleSpin 1.1s linear infinite; margin-bottom: 12px;
+    }
+    .loader-text { font-size: 0.86em; color: var(--muted); font-weight: 600; }
+
+    /* 2 & 3. Auth */
+    .auth-wrap { flex: 1; display: flex; flex-direction: column; justify-content: center; padding: 26px 22px; gap: 18px; }
+    .auth-logo-sm {
+      width: 86px; height: 86px; border-radius: 24px; margin: 0 auto 4px; object-fit: cover;
+      box-shadow: 0 16px 32px rgba(5, 150, 105, 0.25), 0 4px 0 rgba(4, 120, 87, 0.25);
+      border: 3px solid #fff;
+    }
+    .auth-card {
+      background: var(--surface); border: 1.5px solid var(--border);
+      border-radius: 26px; padding: 24px 22px;
+      box-shadow: 0 14px 32px rgba(15, 31, 28, 0.1), 0 5px 0 rgba(15, 31, 28, 0.05);
+    }
+    .auth-title { font-size: 1.32em; font-weight: 700; text-align: center; margin-bottom: 4px; }
+    .auth-desc { font-size: 0.88em; color: var(--muted); text-align: center; margin-bottom: 18px; line-height: 1.45; }
+
+    /* Inputs & 3D Buttons */
+    .field { margin-bottom: 13px; }
+    .field label { display: block; font-size: 0.85em; color: var(--text-soft); margin-bottom: 5px; font-weight: 700; }
+    .input {
+      width: 100%; background: var(--surface-soft); border: 1.5px solid var(--border-strong);
+      color: var(--text); padding: 12px 14px; border-radius: 15px;
+      font-family: inherit; font-size: 0.98em; outline: none;
+      box-shadow: inset 0 2px 4px rgba(15, 31, 28, 0.04);
+      transition: all 0.25s var(--ease-lux);
+    }
+    .input:focus { background: var(--surface); border-color: var(--primary); box-shadow: 0 0 0 4px var(--primary-soft); }
+
+    .btn {
+      width: 100%; border: none; border-radius: 16px; padding: 13px 16px;
+      font-family: inherit; font-size: 0.98em; font-weight: 700; cursor: pointer;
+      display: inline-flex; align-items: center; justify-content: center; gap: 8px;
+      transition: transform 0.2s var(--ease-lux), box-shadow 0.2s var(--ease-lux);
+      position: relative;
+    }
+    .btn:active { transform: translateY(3px) scale(0.98); }
+    .btn-primary {
+      background: linear-gradient(180deg, #10b981 0%, #059669 100%);
+      color: #fff;
+      box-shadow: 0 5px 0 #047857, 0 12px 22px rgba(5, 150, 105, 0.28), inset 0 1px 1px rgba(255,255,255,0.4);
+    }
+    .btn-gold {
+      background: linear-gradient(180deg, #fbbf24 0%, #d97706 100%);
+      color: #fff;
+      box-shadow: 0 5px 0 #b45309, 0 10px 20px rgba(217, 119, 6, 0.26), inset 0 1px 1px rgba(255,255,255,0.45);
+    }
+    .btn-accent {
+      background: linear-gradient(180deg, #38bdf8 0%, #0284c7 100%);
+      color: #fff;
+      box-shadow: 0 5px 0 #0369a1, 0 10px 20px rgba(2, 132, 199, 0.25), inset 0 1px 1px rgba(255,255,255,0.4);
+    }
+    .btn-outline {
+      background: var(--surface); border: 1.5px solid var(--border-strong); color: var(--text);
+      box-shadow: 0 4px 0 var(--border), 0 6px 14px rgba(15,31,28,0.06);
+    }
+    .btn-danger {
+      background: linear-gradient(180deg, #fb7185 0%, #e11d48 100%);
+      color: #fff;
+      box-shadow: 0 5px 0 #be123c, 0 10px 20px rgba(225, 29, 72, 0.24), inset 0 1px 1px rgba(255,255,255,0.35);
+    }
+    .btn-sm { padding: 8px 12px; font-size: 0.85em; border-radius: 12px; width: auto; }
+    .fp-btn {
+      margin-top: 12px; background: var(--primary-soft); border: 1.5px dashed var(--primary); color: var(--primary-deep);
+      box-shadow: none;
+    }
+
+    /* 4. Colorful 3D Dashboard */
+    .dash-header {
+      padding: 15px 18px 13px;
+      display: flex; align-items: center; justify-content: space-between;
+      background: linear-gradient(180deg, var(--surface) 0%, var(--surface-soft) 100%);
+      border-bottom: 1.5px solid var(--border);
+      box-shadow: 0 6px 18px rgba(15, 31, 28, 0.06);
+    }
+    .brand-row { display: flex; align-items: center; gap: 12px; }
+    .brand-row img {
+      width: 48px; height: 48px; border-radius: 14px; object-fit: cover;
+      border: 2px solid #fff;
+      box-shadow: 0 6px 14px rgba(4, 120, 87, 0.25), 0 3px 0 rgba(4, 120, 87, 0.2);
+    }
+    .brand-name { font-size: 1.2em; font-weight: 700; color: var(--text); line-height: 1.15; }
+    .brand-sub { font-size: 0.78em; color: var(--muted); font-weight: 600; }
+    .icon-btn {
+      width: 44px; height: 44px; border-radius: 14px; border: 1.5px solid var(--border);
+      background: linear-gradient(180deg, #fff 0%, #f1f5f9 100%);
+      color: var(--text); font-size: 1.12em; display: grid; place-items: center; cursor: pointer;
+      box-shadow: 0 4px 0 var(--border-strong), 0 8px 16px rgba(15, 23, 42, 0.08);
+      transition: transform 0.18s;
+    }
+    .icon-btn:active { transform: translateY(3px); }
+    [data-theme="dark"] .icon-btn { background: var(--surface-soft); }
+
+    .dash-body {
+      flex: 1; overflow-y: auto; padding: 16px 16px 20px;
+      display: flex; flex-direction: column; gap: 15px;
+    }
+
+    /* Distinct Non-Button Digital Summary Banner (Clearly NOT clickable tiles) */
+    .kpi-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+    .summary-banner {
+      background: linear-gradient(135deg, #0b2621 0%, #113831 55%, #192b3a 100%);
+      border-radius: 20px;
+      padding: 16px 18px;
+      color: #ffffff;
+      border: 1px solid rgba(255,255,255,0.14);
+      box-shadow: inset 0 2px 10px rgba(0,0,0,0.28), 0 8px 20px rgba(11,38,33,0.16);
+      pointer-events: none;
+      user-select: none;
+    }
+    .summary-top-tag {
+      display: flex; align-items: center; justify-content: space-between;
+      font-size: 0.74em; color: #a7f3d0; font-weight: 600; margin-bottom: 12px;
+      padding-bottom: 8px; border-bottom: 1px dashed rgba(255,255,255,0.18);
+      letter-spacing: 0.2px;
+    }
+    .summary-split {
+      display: grid; grid-template-columns: 1fr 1px 1fr; gap: 12px; align-items: center;
+    }
+    .summary-divider { height: 48px; background: rgba(255,255,255,0.18); width: 1px; }
+    .summary-col { text-align: left; }
+    .summary-col.right { text-align: right; }
+    .summary-label { font-size: 0.8em; color: rgba(255,255,255,0.78); font-weight: 500; margin-bottom: 3px; }
+    .summary-val { font-size: 1.56em; font-weight: 700; line-height: 1.15; letter-spacing: -0.3px; }
+    .summary-val.paid { color: #34d399; }
+    .summary-val.due { color: #fb7185; }
+    .summary-meta { font-size: 0.72em; color: rgba(255,255,255,0.68); margin-top: 3px; }
+
+    /* Colorful 3D Tactile Action Tiles */
+    .action-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 13px; }
+    .tile {
+      border: none; border-radius: 24px; padding: 18px 15px 16px;
+      display: flex; flex-direction: column; align-items: flex-start; gap: 10px;
+      cursor: pointer; text-align: left; position: relative; overflow: hidden;
+      transition: transform 0.22s var(--ease-lux), box-shadow 0.22s var(--ease-lux);
+    }
+    .tile:active { transform: translateY(4px) scale(0.98); }
+    .tile::before {
+      content: ""; position: absolute; inset: 0;
+      background: linear-gradient(180deg, rgba(255,255,255,0.42) 0%, rgba(255,255,255,0) 45%);
+      pointer-events: none;
+    }
+    .tile.t-add {
+      background: linear-gradient(145deg, #ecfdf5 0%, #a7f3d0 100%);
+      box-shadow: 0 6px 0 #34d399, 0 12px 24px rgba(16,185,129,0.18);
+      color: #064e3b;
+    }
+    .tile.t-list {
+      background: linear-gradient(145deg, #eff6ff 0%, #bae6fd 100%);
+      box-shadow: 0 6px 0 #38bdf8, 0 12px 24px rgba(14,165,233,0.18);
+      color: #0c4a6e;
+    }
+    .tile.t-due {
+      background: linear-gradient(145deg, #fff1f2 0%, #fecdd3 100%);
+      box-shadow: 0 6px 0 #fb7185, 0 12px 24px rgba(244,63,94,0.18);
+      color: #881337;
+    }
+    .tile.t-set {
+      background: linear-gradient(145deg, #fffbeb 0%, #fde68a 100%);
+      box-shadow: 0 6px 0 #f59e0b, 0 12px 24px rgba(245,158,11,0.18);
+      color: #78350f;
+    }
+    .tile-icon {
+      width: 50px; height: 50px; border-radius: 16px;
+      display: grid; place-items: center; font-size: 1.48em;
+      background: rgba(255,255,255,0.88);
+      box-shadow: 0 5px 12px rgba(0,0,0,0.08), inset 0 2px 3px #fff;
+    }
+    .tile-title { font-size: 1.06em; font-weight: 700; }
+    .tile-sub { font-size: 0.78em; opacity: 0.82; line-height: 1.32; font-weight: 500; }
+
+    .mini-strip {
+      background: var(--surface); border: 1.5px solid var(--border);
+      border-radius: 18px; padding: 12px 15px;
+      display: flex; align-items: center; justify-content: space-between;
+      font-size: 0.88em; gap: 10px;
+      box-shadow: 0 4px 0 var(--border), 0 8px 18px rgba(15,31,28,0.06);
+    }
+
+    .badge {
+      padding: 4px 10px; border-radius: 99px; font-size: 0.78em; font-weight: 700;
+      display: inline-flex; align-items: center; gap: 4px; white-space: nowrap;
+    }
+    .badge-ok { background: var(--primary-soft); color: var(--primary-deep); }
+    .badge-due { background: var(--danger-soft); color: var(--danger); }
+    .badge-gold { background: var(--gold-bg); color: var(--gold); }
+    .badge-accent { background: var(--accent-soft); color: var(--accent); }
+
+    /* Popup Modals */
+    .modal-backdrop {
+      position: absolute; inset: 0; background: rgba(15, 23, 42, 0.48); backdrop-filter: blur(5px);
+      display: none; align-items: flex-end; justify-content: center; z-index: 60;
+    }
+    .modal-backdrop.open { display: flex; animation: backdropFade 0.32s var(--ease-lux) forwards; }
+    .modal-sheet {
+      width: 100%; max-height: 92%; background: var(--bg);
+      border-top: 2px solid #fff; border-radius: 30px 30px 0 0;
+      display: flex; flex-direction: column;
+      box-shadow: 0 -18px 50px rgba(15,23,42,0.22);
+      animation: sheetRise 0.42s var(--ease-lux) forwards; overflow: hidden;
+    }
+    .sheet-handle { width: 44px; height: 5px; border-radius: 99px; background: var(--border-strong); margin: 10px auto 3px; flex-shrink: 0; }
+    .modal-head {
+      padding: 10px 18px 14px; border-bottom: 1.5px solid var(--border);
+      display: flex; align-items: center; justify-content: space-between; gap: 10px; background: var(--surface);
+    }
+    .modal-title { font-size: 1.12em; font-weight: 700; color: var(--text); }
+    .modal-close {
+      width: 34px; height: 34px; border-radius: 11px; border: 1.5px solid var(--border);
+      background: var(--surface-soft); color: var(--text); cursor: pointer; font-weight: 700;
+    }
+    .modal-body { padding: 16px 16px 26px; overflow-y: auto; flex: 1; }
+
+    /* Confirm Delete Dialog */
+    .confirm-backdrop {
+      position: absolute; inset: 0; background: rgba(15, 23, 42, 0.56); backdrop-filter: blur(4px);
+      display: none; align-items: center; justify-content: center; z-index: 120; padding: 24px;
+    }
+    .confirm-backdrop.open { display: flex; animation: backdropFade 0.22s ease; }
+    .confirm-box {
+      width: 100%; max-width: 330px; background: var(--surface); border-radius: 26px;
+      padding: 22px 20px; text-align: center;
+      box-shadow: 0 24px 60px rgba(0,0,0,0.3), 0 6px 0 var(--border);
+      animation: popDialog 0.28s var(--ease-lux);
+    }
+    .confirm-icon {
+      width: 56px; height: 56px; border-radius: 18px; background: var(--danger-soft); color: var(--danger);
+      display: grid; place-items: center; font-size: 1.7em; margin: 0 auto 12px;
+    }
+    .confirm-title { font-size: 1.16em; font-weight: 700; margin-bottom: 6px; }
+    .confirm-msg { font-size: 0.88em; color: var(--muted); margin-bottom: 18px; line-height: 1.4; }
+    .confirm-actions { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+
+    /* 3D Vehicle Card */
+    .v-card {
+      background: var(--surface); border: 1.5px solid var(--border);
+      border-radius: 20px; padding: 13px 14px; margin-bottom: 11px;
+      display: flex; align-items: center; gap: 12px; cursor: pointer;
+      box-shadow: 0 4px 0 var(--border), 0 8px 18px rgba(15,31,28,0.06);
+      transition: transform 0.2s var(--ease-lux);
+    }
+    .v-card:active { transform: translateY(3px); }
+    .v-avatar {
+      width: 48px; height: 48px; border-radius: 15px;
+      background: linear-gradient(135deg, #10b981, #0ea5e9); color: #fff;
+      font-weight: 700; font-size: 1.12em; display: grid; place-items: center; flex-shrink: 0;
+      box-shadow: 0 4px 10px rgba(16,185,129,0.28);
+    }
+    .v-meta { flex: 1; min-width: 0; }
+    .v-title { font-weight: 700; font-size: 1em; color: var(--text); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .v-sub { font-size: 0.8em; color: var(--muted); margin-top: 2px; }
+    .v-right { text-align: right; flex-shrink: 0; display: flex; flex-direction: column; align-items: flex-end; gap: 4px; }
+
+    .entry-card {
+      background: var(--surface); border: 1.5px solid var(--border); border-left: 5px solid var(--primary);
+      border-radius: 17px; padding: 12px 14px; margin-bottom: 10px;
+      display: flex; align-items: center; justify-content: space-between; gap: 10px; cursor: pointer;
+      box-shadow: 0 4px 0 var(--border), 0 6px 14px rgba(15,31,28,0.05);
+    }
+    .entry-card.has-due { border-left-color: var(--danger); }
+    .entry-date { font-weight: 700; font-size: 0.94em; color: var(--text); }
+    .entry-desc { font-size: 0.8em; color: var(--muted); margin-top: 2px; }
+
+    .pay-log-card {
+      background: var(--surface); border: 1.5px solid var(--border); border-radius: 15px;
+      padding: 10px 12px; margin-bottom: 8px;
+      display: flex; align-items: center; justify-content: space-between; gap: 8px; font-size: 0.85em;
+    }
+
+    .choice-row { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-bottom: 14px; }
+    .choice-pill {
+      padding: 13px 10px; border-radius: 16px; border: 1.5px solid var(--border-strong);
+      background: var(--surface); color: var(--text-soft); font-family: inherit; font-weight: 700; font-size: 0.94em;
+      cursor: pointer; text-align: center; box-shadow: 0 4px 0 var(--border);
+      transition: all 0.2s var(--ease-lux);
+    }
+    .choice-pill.active {
+      background: linear-gradient(135deg, #d1fae5, #bae6fd);
+      border-color: var(--primary); color: #064e3b;
+      box-shadow: 0 4px 0 #10b981;
+    }
+
+    .setting-row {
+      background: var(--surface); border: 1.5px solid var(--border); border-radius: 17px;
+      padding: 13px 14px; margin-bottom: 10px;
+      display: flex; align-items: center; justify-content: space-between; gap: 12px;
+      box-shadow: 0 4px 0 var(--border);
+    }
+    .setting-info strong { display: block; font-size: 0.95em; color: var(--text); }
+    .setting-info span { font-size: 0.78em; color: var(--muted); }
+    .switch { position: relative; width: 46px; height: 26px; flex-shrink: 0; }
+    .switch input { opacity: 0; width: 0; height: 0; }
+    .slider { position: absolute; inset: 0; background: #cbd5e1; border-radius: 99px; cursor: pointer; transition: 0.26s; }
+    .slider:before { content: ""; position: absolute; width: 20px; height: 20px; left: 3px; top: 3px; background: #fff; border-radius: 50%; transition: 0.26s; box-shadow: 0 2px 5px rgba(0,0,0,0.2); }
+    .switch input:checked + .slider { background: var(--primary); }
+    .switch input:checked + .slider:before { transform: translateX(20px); }
+
+    .theme-dots { display: flex; gap: 9px; }
+    .theme-dot { width: 28px; height: 28px; border-radius: 50%; cursor: pointer; border: 2px solid var(--border-strong); }
+    .theme-dot.active { transform: scale(1.16); border-color: var(--primary); box-shadow: 0 0 0 3px var(--primary-soft); }
+
+    .seg-row { display: flex; gap: 6px; }
+    .seg-btn { padding: 6px 11px; border-radius: 10px; border: 1.5px solid var(--border); background: var(--surface-soft); color: var(--text); font-family: inherit; font-size: 0.84em; cursor: pointer; font-weight: 700; }
+    .seg-btn.active { background: var(--primary); color: #fff; border-color: var(--primary); }
+
+    .section-lbl { font-size: 0.83em; font-weight: 700; color: var(--muted); margin: 13px 0 8px; }
+    .empty-box { text-align: center; padding: 26px 14px; color: var(--muted); font-size: 0.92em; background: var(--surface); border: 1.5px dashed var(--border-strong); border-radius: 18px; }
+    .sync-code-box {
+      background: linear-gradient(135deg, #ecfdf5, #e0f2fe); border: 2px dashed var(--primary);
+      border-radius: 16px; padding: 14px; text-align: center; margin-bottom: 12px;
+    }
+    .sync-code { font-size: 1.55em; font-weight: 700; letter-spacing: 3px; color: var(--primary-deep); }
+
+    .toast {
+      position: absolute; bottom: 22px; left: 50%; transform: translateX(-50%) translateY(90px);
+      background: #0f1f1c; color: #fff; padding: 10px 20px; border-radius: 99px;
+      font-size: 0.88em; font-weight: 600; z-index: 200; opacity: 0;
+      transition: all 0.35s var(--ease-lux); white-space: nowrap;
+      box-shadow: 0 12px 30px rgba(0,0,0,0.28);
+    }
+    .toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
+
+    .preview-note {
+      font-size: 0.74em; color: var(--muted); padding: 8px 14px;
+      background: var(--surface); border-top: 1px solid var(--border);
+      display: flex; align-items: center; justify-content: space-between;
+    }
+    .preview-note button {
+      background: var(--primary-soft); border: 1px solid rgba(5,150,105,0.3); color: var(--primary-deep);
+      padding: 4px 11px; border-radius: 10px; font-family: inherit; font-weight: 700; cursor: pointer;
+    }
+
+    /* A4 White-Page Print Preview */
+    .a4-paper { background: #fff !important; color: #111827 !important; border: 1px solid #d1d5db; border-radius: 8px; padding: 16px 14px; font-size: 0.82em; }
+    .a4-head { display: flex; align-items: center; justify-content: space-between; border-bottom: 2px solid #047857; padding-bottom: 10px; margin-bottom: 12px; }
+    .a4-head img { width: 42px; height: 42px; border-radius: 8px; object-fit: cover; }
+    .a4-title { font-size: 1.25em; font-weight: 700; color: #065f46; }
+    .a4-table { width: 100%; border-collapse: collapse; margin-top: 10px; font-size: 0.92em; }
+    .a4-table th, .a4-table td { border: 1px solid #d1d5db; padding: 6px 5px; text-align: left; color: #111827; }
+    .a4-table th { background: #f3f4f6; font-weight: 700; }
+    .a4-sum { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin: 10px 0; }
+    .a4-sum div { background: #f9fafb; border: 1px solid #e5e7eb; padding: 7px; border-radius: 6px; text-align: center; }
+
+    @media print {
+      @page { size: A4; margin: 12mm; }
+      body { background: #fff !important; }
+      .outer-stage { display: block; padding: 0; }
+      .phone-frame { max-width: 100%; height: auto; border: none; box-shadow: none; overflow: visible; }
+      #screen-splash, #screen-signup, #screen-login, #screen-dash, #modal-backdrop, .modal-head, .sheet-handle, .no-print, .toast, .confirm-backdrop { display: none !important; }
+      #modal2-backdrop { position: static !important; display: block !important; background: none !important; }
+      #modal2-backdrop .modal-sheet { max-height: none !important; box-shadow: none !important; border: none !important; }
+      #modal2-backdrop .modal-body { padding: 0 !important; overflow: visible !important; }
+      .a4-paper { border: none !important; padding: 0 !important; }
+    }
+  </style>
+</head>
+<body>
+<div class="outer-stage">
+  <div class="phone-frame" id="app-root">
+
+    <!-- 1. Welcome / Splash -->
+    <div id="screen-splash" class="screen active">
+      <div class="splash-logo-wrap">
+        <img src="logo.png" alt="পারভেজ অটো গ্যারেজ" class="splash-logo" />
+      </div>
+      <div class="splash-title">পারভেজ অটো গ্যারেজ</div>
+      <div class="splash-sub">অটো চার্জিং ও পার্কিং স্মার্ট হিসাব</div>
+      <div class="loader-ring"></div>
+      <div class="loader-text">স্বাগতম! প্রস্তুত হচ্ছে...</div>
+    </div>
+
+    <!-- 2. First-time Signup -->
+    <div id="screen-signup" class="screen">
+      <div class="auth-wrap">
+        <img src="logo.png" alt="লোগো" class="auth-logo-sm" />
+        <div class="auth-card">
+          <div class="auth-title">প্রথমবার সাইন-আপ করুন</div>
+          <div class="auth-desc">আপনার মোবাইল নাম্বার ও পাসওয়ার্ড দিয়ে গ্যারেজ অ্যাকাউন্ট তৈরি করুন</div>
+          <div class="field"><label>মোবাইল নাম্বার</label><input id="su-phone" type="tel" class="input" placeholder="017XXXXXXXX" maxlength="15" /></div>
+          <div class="field"><label>পাসওয়ার্ড</label><input id="su-pass1" type="password" class="input" placeholder="কমপক্ষে ৪ সংখ্যার পাসওয়ার্ড" /></div>
+          <div class="field"><label>পুনরায় পাসওয়ার্ড (কনফার্ম)</label><input id="su-pass2" type="password" class="input" placeholder="একই পাসওয়ার্ড আবার লিখুন" /></div>
+          <button class="btn btn-primary" onclick="doSignup()">সাইন-আপ সম্পন্ন করুন</button>
+          <button class="btn btn-outline" style="margin-top:11px" onclick="quickDemoLogin()">ডেমো ডেটা দিয়ে প্রিভিউ দেখুন</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- 3. Login -->
+    <div id="screen-login" class="screen">
+      <div class="auth-wrap">
+        <img src="logo.png" alt="লোগো" class="auth-logo-sm" />
+        <div class="auth-card">
+          <div class="auth-title">স্বাগতম ফিরে আসায়!</div>
+          <div class="auth-desc" id="login-phone-label">পারভেজ অটো গ্যারেজ লক করা আছে</div>
+          <div class="field"><label>পাসওয়ার্ড দিয়ে আনলক করুন</label><input id="li-pass" type="password" class="input" placeholder="আপনার পাসওয়ার্ড লিখুন" onkeydown="if(event.key==='Enter')doLogin()" /></div>
+          <button class="btn btn-primary" onclick="doLogin()">লগইন করুন</button>
+          <button id="btn-fp-login" class="btn fp-btn" onclick="triggerFingerprint()">👆 ফিঙ্গারপ্রিন্ট দিয়ে লগইন</button>
+        </div>
+      </div>
+    </div>
+
+        <!-- 3B. PC Chrome Login Screen (Phone+Password OR QR Code — NO Signup!) -->
+    <div id="screen-pc-login" class="screen">
+      <div class="auth-wrap" style="max-width:460px;margin:0 auto;width:100%">
+        <img src="logo.png" alt="লোগো" class="auth-logo-sm" />
+        <div class="auth-card">
+          <div class="auth-title">কম্পিউটার লগইন — পারভেজ অটো গ্যারেজ</div>
+          <div class="auth-desc">ফোন নাম্বার ও পাসওয়ার্ড দিন অথবা মোবাইলের <strong>📷 QR স্ক্যান</strong> করে সরাসরি লগইন করুন</div>
+          <div class="field"><label>মোবাইল নাম্বার</label><input id="pc-phone" type="tel" class="input" placeholder="ফোনে রেজিস্ট্রেশন করা নাম্বার" oninput="this.value=toEnDigits(this.value)" /></div>
+          <div class="field"><label>পাসওয়ার্ড</label><input id="pc-pass" type="password" class="input" placeholder="আপনার পাসওয়ার্ড লিখুন" onkeydown="if(event.key==='Enter')doPcLogin()" /></div>
+          <button class="btn btn-primary" onclick="doPcLogin()">লগইন করুন</button>
+          <div style="text-align:center;margin:16px 0 10px;font-size:0.84em;color:var(--muted);font-weight:700">── অথবা QR কোড স্ক্যান করে লগইন করুন ──</div>
+          <div style="text-align:center;background:#fff;padding:12px;border-radius:18px;border:2px dashed var(--primary);display:flex;flex-direction:column;align-items:center;gap:6px">
+            <img id="pc-qr-img" src="" alt="QR Code" style="width:170px;height:170px;border-radius:8px;display:block;background:#f8fafc" />
+            <div id="pc-qr-status" style="font-size:0.8em;color:#047857;font-weight:600">মোবাইল অ্যাপের হেডারে 📷 বাটনে চাপ দিয়ে স্ক্যান করুন</div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- 4. Colorful 3D Main Dashboard (NO Month Bar, Big Non-Clickable 3D KPI Indicators!) -->
+    <div id="screen-dash" class="screen">
+      <div class="dash-header">
+        <div class="brand-row">
+          <img src="logo.png" alt="লোগো" />
+          <div>
+            <div class="brand-name">পারভেজ অটো গ্যারেজ</div>
+            <div class="brand-sub">অটো চার্জিং ও পার্কিং হিসাব</div>
+          </div>
+        </div>
+        <div style="display:flex;align-items:center;gap:8px">
+          <button class="icon-btn" title="QR স্ক্যান করে PC লগইন" onclick="openQrScannerModal()" style="background:linear-gradient(135deg,#e0f2fe,#bae6fd);color:#0369a1;border-color:#7dd3fc">📷</button>
+          <button class="icon-btn" title="লক করুন" onclick="lockAppNow()">🔒</button>
+        </div>
+      </div>
+
+      <div class="dash-body">
+        <!-- Distinct Non-Button Digital Summary Banner (Display Only) -->
+        <div class="summary-banner" aria-label="হিসাবের সারসংক্ষেপ">
+          <div class="summary-top-tag">
+            <span>● মোট হিসাবের বিবরণ</span>
+            <span>শুধুমাত্র দেখার জন্য</span>
+          </div>
+          <div class="summary-split">
+            <div class="summary-col">
+              <div class="summary-label">চলতি মাসের জমা</div>
+              <div class="summary-val paid" id="kpi-paid">৳ ০</div>
+              <div class="summary-meta" id="kpi-paid-meta">চলতি মাসে এন্ট্রি: ০টি</div>
+            </div>
+            <div class="summary-divider"></div>
+            <div class="summary-col right">
+              <div class="summary-label">মোট বাকি</div>
+              <div class="summary-val due" id="kpi-due">৳ ০</div>
+              <div class="summary-meta" id="kpi-due-meta">বাকি গাড়ি: ০টি</div>
+            </div>
+          </div>
+        </div>
+
+        <!-- 4 Colorful 3D Main Option Tiles -->
+        <div class="action-grid">
+          <button class="tile t-add" onclick="openAddVehicleModal()">
+            <div class="tile-icon">➕</div>
+            <div class="tile-title">গাড়ি অ্যাড</div>
+            <div class="tile-sub">নতুন গাড়ির মালিক, মোবাইল ও নাম্বার যোগ করুন</div>
+          </button>
+
+          <button class="tile t-list" onclick="openVehicleListModal()">
+            <div class="tile-icon">🛺</div>
+            <div class="tile-title">গাড়ির লিস্ট</div>
+            <div class="tile-sub">হিসাব, তারিখ এন্ট্রি ও A4 PDF শেয়ার</div>
+          </button>
+
+          <button class="tile t-due" onclick="openDueModal()">
+            <div class="tile-icon">📒</div>
+            <div class="tile-title">বাকি হিসাব</div>
+            <div class="tile-sub">বকেয়া আদায় ও তারিখ-সময়সহ ইতিহাস</div>
+          </button>
+
+          <button class="tile t-set" onclick="openSettingsModal()">
+            <div class="tile-icon">⚙️</div>
+            <div class="tile-title">সেটিংস</div>
+            <div class="tile-sub">থিম, লক, ব্যাকআপ ও কম্পিউটার সিঙ্ক</div>
+          </button>
+        </div>
+
+        <!-- Registered Vehicles Summary Strip -->
+        <div class="mini-strip" onclick="openVehicleListModal()" style="cursor:pointer">
+          <span style="font-weight:700;color:var(--text-soft)">মোট নিবন্ধিত গাড়ি</span>
+          <span class="badge badge-gold" id="strip-vehicles">০টি গাড়ি</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- Primary Popup Sheet -->
+    <div id="modal-backdrop" class="modal-backdrop" onclick="if(event.target===this)closeModal()">
+      <div class="modal-sheet">
+        <div class="sheet-handle"></div>
+        <div class="modal-head">
+          <div class="modal-title" id="modal-title">পপআপ</div>
+          <button class="modal-close" onclick="closeModal()">✕</button>
+        </div>
+        <div class="modal-body" id="modal-body"></div>
+      </div>
+    </div>
+
+    <!-- Secondary Nested Popup Sheet -->
+    <div id="modal2-backdrop" class="modal-backdrop" style="z-index:80" onclick="if(event.target===this)closeModal2()">
+      <div class="modal-sheet" style="max-height:90%">
+        <div class="sheet-handle"></div>
+        <div class="modal-head">
+          <div class="modal-title" id="modal2-title">বিবরণ</div>
+          <button class="modal-close" onclick="closeModal2()">✕</button>
+        </div>
+        <div class="modal-body" id="modal2-body"></div>
+      </div>
+    </div>
+
+    <!-- 3D Delete Confirmation Dialog -->
+    <div id="confirm-backdrop" class="confirm-backdrop">
+      <div class="confirm-box">
+        <div class="confirm-icon">🗑️</div>
+        <div class="confirm-title" id="confirm-title">ডিলিট নিশ্চিত করুন</div>
+        <div class="confirm-msg" id="confirm-msg">আপনি কি নিশ্চিতভাবে এটি ডিলিট করতে চান?</div>
+        <div class="confirm-actions">
+          <button class="btn btn-outline" onclick="closeConfirm()">বাতিল করুন</button>
+          <button class="btn btn-danger" onclick="executeConfirmAction()">হ্যাঁ, ডিলিট</button>
+        </div>
+      </div>
+    </div>
+
+    <div id="toast" class="toast"></div>
+  </div>
+</div>
+
+<script>
+const STORAGE_KEY = 'parvez_auto_garage_v3';
+const BN_MONTHS = ['জানুয়ারি','ফেব্রুয়ারি','মার্চ','এপ্রিল','মে','জুন','জুলাই','আগস্ট','সেপ্টেম্বর','অক্টোবর','নভেম্বর','ডিসেম্বর'];
+const BN_DIGITS = ['০','১','২','৩','৪','৫','৬','৭','৮','৯'];
+
+function toBn(n) { return String(n).replace(/\d/g, d => BN_DIGITS[d]); }
+function toEnDigits(str) {
+  return String(str ?? '').replace(/[০-৯]/g, d => BN_DIGITS.indexOf(d));
+}
+function fmtTk(n) { return '৳ ' + toBn(Math.round(Number(n) || 0).toLocaleString('en-US')); }
+function todayIso() {
+  const d = new Date();
+  return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0');
+}
+function currentMonthKey() {
+  const d = new Date();
+  return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0');
+}
+function formatBnDate(iso) {
+  if (!iso) return '';
+  const [y, m, d] = iso.split('-').map(Number);
+  if (!y || !m || !d) return iso;
+  return toBn(d) + ' ' + BN_MONTHS[m - 1] + ' ' + toBn(y);
+}
+function formatBnDateTime(ts) {
+  const d = new Date(ts);
+  let hr = d.getHours();
+  const ampm = hr >= 12 ? 'বিকাল/রাত' : 'সকাল/দুপুর';
+  hr = hr % 12 || 12;
+  const min = String(d.getMinutes()).padStart(2, '0');
+  return toBn(d.getDate()) + ' ' + BN_MONTHS[d.getMonth()] + ' ' + toBn(d.getFullYear()) + ' • ' + ampm + ' ' + toBn(hr) + ':' + toBn(min);
+}
+function uid() { return 'id_' + Date.now().toString(36) + '_' + Math.random().toString(36).slice(2, 6); }
+function genSyncCode() { return 'PG-' + Math.floor(100000 + Math.random() * 900000); }
+function esc(s) { return String(s ?? '').replace(/[&<>"']/g, m => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[m])); }
+
+const DEFAULT_STATE = {
+  account: null,
+  settings: {
+    theme: 'light',
+    fontScale: 1,
+    fingerprint: true,
+    autoLock: true,
+    autoLockSec: 30,
+    parkingRate: '',
+    chargeRate: ''
+  },
+  sync: {
+    pairingCode: genSyncCode(),
+    lanUrl: 'http://192.168.0.100:8080/sync',
+    cloudUrl: '',
+    autoSync: true,
+    lastSyncAt: null,
+    pendingChanges: 0
+  },
+  vehicles: [],
+  entries: {},
+  payHistory: {},
+  updatedAt: Date.now()
+};
+
+let state = loadState();
+let tempDayMode = 'full';
+let lastHiddenAt = 0;
+let pendingConfirmFn = null;
+
+function loadState() {
+  try {
+    if (window.AndroidBridge && typeof window.AndroidBridge.loadData === 'function') {
+      const rawN = window.AndroidBridge.loadData();
+      if (rawN) return mergeState(JSON.parse(rawN));
+    }
+    const raw = localStorage.getItem(STORAGE_KEY);
+    if (raw) return mergeState(JSON.parse(raw));
+  } catch (e) {}
+  return JSON.parse(JSON.stringify(DEFAULT_STATE));
+}
+function mergeState(parsed) {
+  return {
+    account: parsed.account || null,
+    settings: Object.assign({}, DEFAULT_STATE.settings, parsed.settings || {}),
+    sync: Object.assign({}, DEFAULT_STATE.sync, parsed.sync || {}),
+    vehicles: Array.isArray(parsed.vehicles) ? parsed.vehicles : [],
+    entries: parsed.entries && typeof parsed.entries === 'object' ? parsed.entries : {},
+    payHistory: parsed.payHistory && typeof parsed.payHistory === 'object' ? parsed.payHistory : {},
+    updatedAt: parsed.updatedAt || Date.now()
+  };
+}
+const IS_PC_WEB = !(window.AndroidBridge && typeof window.AndroidBridge.loadData === 'function') && (window.location.protocol === 'http:' || window.location.protocol === 'https:') && window.location.port === '8080';
+let pcQrSessionId = 'ses_' + Math.random().toString(36).slice(2, 10) + Date.now().toString(36);
+let pcQrPollTimer = null;
+
+function saveState(markSyncDirty = true) {
+  try {
+    state.updatedAt = Date.now();
+    if (markSyncDirty && !IS_PC_WEB) state.sync.pendingChanges = (state.sync.pendingChanges || 0) + 1;
+    const serialized = JSON.stringify(state);
+    localStorage.setItem(STORAGE_KEY, serialized);
+    if (window.AndroidBridge && typeof window.AndroidBridge.saveData === 'function') {
+      window.AndroidBridge.saveData(serialized);
+    } else if (IS_PC_WEB) {
+      fetch('/sync', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: serialized
+      }).then(() => {
+        state.sync.pendingChanges = 0;
+      }).catch(() => {
+        toast('ফোনের সাথে কানেকশন পাওয়া যায়নি!');
+      });
+    }
+  } catch (e) {}
+}
+
+function applyThemeAndFont() {
+  const root = document.getElementById('app-root');
+  if (!state.settings.theme || state.settings.theme === 'light') root.removeAttribute('data-theme');
+  else root.setAttribute('data-theme', state.settings.theme);
+  document.documentElement.style.setProperty('--font-scale', state.settings.fontScale || 1);
+}
+
+function toast(msg) {
+  const el = document.getElementById('toast');
+  el.textContent = msg;
+  el.classList.add('show');
+  clearTimeout(window._toastT);
+  window._toastT = setTimeout(() => el.classList.remove('show'), 2600);
+}
+
+/* Custom In-Page Delete Confirm Popup */
+function askConfirm(title, msg, onYes) {
+  document.getElementById('confirm-title').textContent = title;
+  document.getElementById('confirm-msg').textContent = msg;
+  pendingConfirmFn = onYes;
+  document.getElementById('confirm-backdrop').classList.add('open');
+}
+function closeConfirm() {
+  document.getElementById('confirm-backdrop').classList.remove('open');
+  pendingConfirmFn = null;
+}
+function executeConfirmAction() {
+  const fn = pendingConfirmFn;
+  closeConfirm();
+  if (typeof fn === 'function') fn();
+}
+
+function showScreen(id) {
+  document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
+  document.getElementById(id).classList.add('active');
+}
+
+function startSplashThenAuth() {
+  applyThemeAndFont();
+  showScreen('screen-splash');
+  if (IS_PC_WEB) {
+    fetch('/api/data')
+      .then(r => r.json())
+      .then(remote => {
+        if (remote && typeof remote === 'object' && remote.account) {
+          state = mergeState(remote);
+          localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+        }
+        showPcLoginScreen();
+      })
+      .catch(() => showPcLoginScreen());
+    return;
+  }
+  setTimeout(() => {
+    if (!state.account) {
+      showScreen('screen-signup');
+    } else {
+      document.getElementById('login-phone-label').textContent = 'ফোন: ' + state.account.phone + ' — লক করা আছে';
+      document.getElementById('btn-fp-login').style.display = state.settings.fingerprint ? 'inline-flex' : 'none';
+      document.getElementById('li-pass').value = '';
+      showScreen('screen-login');
+      if (state.settings.fingerprint && window.AndroidBridge && window.AndroidBridge.authenticateFingerprint) {
+        triggerFingerprint();
+      }
+    }
+  }, 2400);
+}
+
+function showPcLoginScreen() {
+  applyThemeAndFont();
+  showScreen('screen-pc-login');
+  const qrImg = document.getElementById('pc-qr-img');
+  if (qrImg) qrImg.src = '/api/qr.png?session=' + encodeURIComponent(pcQrSessionId) + '&t=' + Date.now();
+  clearInterval(pcQrPollTimer);
+  pcQrPollTimer = setInterval(() => {
+    fetch('/api/qr-status?session=' + encodeURIComponent(pcQrSessionId))
+      .then(r => r.json())
+      .then(res => {
+        if (res && res.approved) {
+          clearInterval(pcQrPollTimer);
+          fetch('/api/data').then(r => r.json()).then(remote => {
+            if (remote && remote.account) state = mergeState(remote);
+            toast('QR কোড দিয়ে লগইন সফল!');
+            openDashboard();
+          }).catch(() => openDashboard());
+        }
+      }).catch(() => {});
+  }, 1500);
+}
+
+function doPcLogin() {
+  const ph = toEnDigits(document.getElementById('pc-phone').value).trim();
+  const pw = document.getElementById('pc-pass').value;
+  if (!state.account) return toast('প্রথমে মোবাইল অ্যাপে অ্যাকাউন্ট তৈরি করুন!');
+  if (ph !== toEnDigits(state.account.phone).trim() || pw !== state.account.password) {
+    return toast('মোবাইল নাম্বার বা পাসওয়ার্ড ভুল হয়েছে!');
+  }
+  clearInterval(pcQrPollTimer);
+  toast('কম্পিউটারে লগইন সফল হয়েছে!');
+  openDashboard();
+}
+function simulateRecentsRestart() { closeModal(); closeModal2(); closeConfirm(); startSplashThenAuth(); }
+
+function doSignup() {
+  const phone = toEnDigits(document.getElementById('su-phone').value).trim();
+  const p1 = document.getElementById('su-pass1').value;
+  const p2 = document.getElementById('su-pass2').value;
+  if (phone.length < 10) return toast('সঠিক মোবাইল নাম্বার দিন');
+  if (p1.length < 4) return toast('পাসওয়ার্ড কমপক্ষে ৪ সংখ্যার দিন');
+  if (p1 !== p2) return toast('দুইটি পাসওয়ার্ড মেলেনি!');
+  state.account = { phone, password: p1 };
+  saveState(false);
+  toast('অ্যাকাউন্ট সফলভাবে তৈরি হয়েছে!');
+  openDashboard();
+}
+function quickDemoLogin() {
+  const mk = currentMonthKey();
+  state.account = { phone: '01711000000', password: '1234' };
+  state.vehicles = [
+    { id: 'v1', name: 'রহিম মিয়া', phone: '01712-345678', number: 'গ্যারেজ-১০১' },
+    { id: 'v2', name: 'করিম উদ্দিন', phone: '01819-876543', number: 'গ্যারেজ-১০২' },
+    { id: 'v3', name: 'সোহেল রানা', phone: '01911-223344', number: 'গ্যারেজ-১০৩' }
+  ];
+  state.entries = {
+    v1: {
+      [mk + '-01']: { mode: 'full', parkingBill: 50, chargeBill: 150, totalBill: 200, paid: 200, due: 0 },
+      [mk + '-02']: { mode: 'full', parkingBill: 50, chargeBill: 150, totalBill: 200, paid: 100, due: 100 }
+    },
+    v2: {
+      [mk + '-01']: { mode: 'parking', parkingBill: 50, chargeBill: 0, totalBill: 50, paid: 50, due: 0 },
+      [mk + '-03']: { mode: 'full', parkingBill: 50, chargeBill: 150, totalBill: 200, paid: 50, due: 150 }
+    },
+    v3: {
+      [mk + '-02']: { mode: 'full', parkingBill: 50, chargeBill: 150, totalBill: 200, paid: 200, due: 0 }
+    }
+  };
+  state.payHistory = {
+    v2: [{ id: 'ph1', amount: 50, ts: Date.now() - 86400000, dateIso: mk + '-04', note: 'বকেয়া আদায়' }]
+  };
+  state.sync.pendingChanges = 2;
+  saveState(false);
+  toast('ডেমো ডেটা চালু হয়েছে (পাসওয়ার্ড: 1234)');
+  openDashboard();
+}
+function doLogin() {
+  const pass = document.getElementById('li-pass').value;
+  if (!state.account) return showScreen('screen-signup');
+  if (pass !== state.account.password) return toast('পাসওয়ার্ড ভুল হয়েছে!');
+  toast('স্বাগতম পারভেজ অটো গ্যারেজে!');
+  openDashboard();
+}
+function triggerFingerprint() {
+  if (window.AndroidBridge && typeof window.AndroidBridge.authenticateFingerprint === 'function') {
+    window.AndroidBridge.authenticateFingerprint();
+    return;
+  }
+  toast('ফিঙ্গারপ্রিন্ট যাচাই সম্পন্ন!');
+  setTimeout(() => openDashboard(), 420);
+}
+window.onFingerprintSuccess = function() { toast('ফিঙ্গারপ্রিন্ট সফল!'); openDashboard(); };
+window.onFingerprintFailed = function(msg) { toast(msg || 'পাসওয়ার্ড দিয়ে লগইন করুন'); };
+function lockAppNow() { closeModal(); closeModal2(); closeConfirm(); startSplashThenAuth(); }
+
+function openDashboard() {
+  applyThemeAndFont();
+  renderDashboard();
+  showScreen('screen-dash');
+}
+
+function getCurrentMonthTotals() {
+  const prefix = currentMonthKey() + '-';
+  let paid = 0, totalDue = 0, count = 0;
+  const dueVehicles = new Set();
+  for (const vid of Object.keys(state.entries)) {
+    const map = state.entries[vid] || {};
+    for (const dk of Object.keys(map)) {
+      const e = map[dk];
+      if (dk.startsWith(prefix)) {
+        paid += Number(e.paid) || 0;
+        count++;
+      }
+      if ((Number(e.due) || 0) > 0) {
+        totalDue += Number(e.due) || 0;
+        dueVehicles.add(vid);
+      }
+    }
+  }
+  return { paid, totalDue, count, dueVehicleCount: dueVehicles.size };
+}
+function getVehicleTotalDue(vid) {
+  const map = state.entries[vid] || {};
+  let total = 0;
+  for (const dk of Object.keys(map)) total += Number(map[dk].due) || 0;
+  return total;
+}
+function getVehicleMonthStats(vid, mk) {
+  const prefix = mk + '-';
+  const map = state.entries[vid] || {};
+  let bill = 0, paid = 0, due = 0, days = 0;
+  const list = [];
+  for (const dk of Object.keys(map).sort()) {
+    if (dk.startsWith(prefix)) {
+      const e = map[dk];
+      bill += Number(e.totalBill) || 0;
+      paid += Number(e.paid) || 0;
+      due += Number(e.due) || 0;
+      days++;
+      list.push({ dateIso: dk, ...e });
+    }
+  }
+  return { bill, paid, due, days, list };
+}
+function deductDueFIFO(vid, amt, noteText) {
+  const totalDue = getVehicleTotalDue(vid);
+  const takeTotal = Math.min(totalDue, Math.max(0, Number(amt) || 0));
+  if (takeTotal <= 0) return 0;
+  const map = state.entries[vid] || {};
+  let remaining = takeTotal;
+  for (const dk of Object.keys(map).sort()) {
+    if (remaining <= 0) break;
+    const e = map[dk];
+    if ((e.due || 0) > 0) {
+      const take = Math.min(e.due, remaining);
+      e.due -= take;
+      e.paid = (e.paid || 0) + take;
+      remaining -= take;
+    }
+  }
+  if (!state.payHistory[vid]) state.payHistory[vid] = [];
+  state.payHistory[vid].push({ id: uid(), amount: takeTotal, ts: Date.now(), dateIso: todayIso(), note: noteText || 'বকেয়া আদায়' });
+  return takeTotal;
+}
+
+function renderDashboard() {
+  const t = getCurrentMonthTotals();
+  document.getElementById('kpi-paid').textContent = fmtTk(t.paid);
+  document.getElementById('kpi-paid-meta').textContent = 'চলতি মাসে এন্ট্রি: ' + toBn(t.count) + 'টি';
+  document.getElementById('kpi-due').textContent = fmtTk(t.totalDue);
+  document.getElementById('kpi-due-meta').textContent = 'বাকি গাড়ি: ' + toBn(t.dueVehicleCount) + 'টি';
+  document.getElementById('strip-vehicles').textContent = toBn(state.vehicles.length) + 'টি গাড়ি';
+}
+
+/* Modal helpers */
+function openModal(title, html) {
+  document.getElementById('modal-title').textContent = title;
+  document.getElementById('modal-body').innerHTML = html;
+  document.getElementById('modal-backdrop').classList.add('open');
+}
+function closeModal() { document.getElementById('modal-backdrop').classList.remove('open'); }
+function openModal2(title, html) {
+  document.getElementById('modal2-title').textContent = title;
+  document.getElementById('modal2-body').innerHTML = html;
+  document.getElementById('modal2-backdrop').classList.add('open');
+}
+function closeModal2() { document.getElementById('modal2-backdrop').classList.remove('open'); }
+
+/* 1. Add Vehicle */
+function openAddVehicleModal() {
+  openModal('➕ নতুন গাড়ি অ্যাড করুন', `
+    <div class="field"><label>গাড়ির মালিকের নাম</label><input id="av-name" class="input" placeholder="যেমন: মোঃ রহিম মিয়া" /></div>
+    <div class="field"><label>মোবাইল নাম্বার</label><input id="av-phone" type="tel" class="input" placeholder="017XXXXXXXX" oninput="this.value=toEnDigits(this.value)" /></div>
+    <div class="field"><label>গাড়ির নাম্বার</label><input id="av-number" class="input" placeholder="যেমন: 105 বা গ্যারেজ-105" oninput="this.value=toEnDigits(this.value)" /></div>
+    <button class="btn btn-primary" onclick="submitNewVehicle()">গাড়ি সেভ করুন</button>
+  `);
+}
+function submitNewVehicle() {
+  const name = document.getElementById('av-name').value.trim();
+  const phone = toEnDigits(document.getElementById('av-phone').value).trim();
+  const number = toEnDigits(document.getElementById('av-number').value).trim();
+  if (!name || !phone || !number) return toast('সবগুলো তথ্য পূরণ করুন');
+  state.vehicles.unshift({ id: uid(), name, phone, number });
+  saveState();
+  renderDashboard();
+  closeModal();
+  toast('গাড়ি সফলভাবে যুক্ত হয়েছে!');
+}
+
+/* 2. Vehicle List */
+function openVehicleListModal() {
+  openModal('🛺 গাড়ির লিস্ট', `
+    <div class="field"><input id="v-search" class="input" placeholder="🔍 গাড়ি নাম্বার, মোবাইল বা নাম দিয়ে খুঁজুন..." oninput="renderVehicleListItems()" /></div>
+    <div id="v-list-wrap"></div>
+  `);
+  renderVehicleListItems();
+}
+function renderVehicleListItems() {
+  const rawQ = (document.getElementById('v-search')?.value || '').trim().toLowerCase();
+  const q = toEnDigits(rawQ);
+  const wrap = document.getElementById('v-list-wrap');
+  if (!wrap) return;
+  const filtered = state.vehicles.filter(v => {
+    const nm = (v.name || '').toLowerCase();
+    const ph = toEnDigits(v.phone || '').toLowerCase();
+    const nu = toEnDigits(v.number || '').toLowerCase();
+    return nm.includes(q) || ph.includes(q) || nu.includes(q);
+  });
+  if (filtered.length === 0) {
+    wrap.innerHTML = `<div class="empty-box">কোনো গাড়ি পাওয়া যায়নি।<br/>"গাড়ি অ্যাড" থেকে নতুন গাড়ি যোগ করুন।</div>`;
+    return;
+  }
+  const mk = currentMonthKey();
+  wrap.innerHTML = filtered.map(v => {
+    const st = getVehicleMonthStats(v.id, mk);
+    const totalDue = getVehicleTotalDue(v.id);
+    const initials = (v.name || 'গ').trim().slice(0, 1);
+    return `
+      <div class="v-card" onclick="openVehicleDetailModal('${v.id}')">
+        <div class="v-avatar">${esc(initials)}</div>
+        <div class="v-meta">
+          <div class="v-title">${esc(v.number)} • ${esc(v.name)}</div>
+          <div class="v-sub">📞 ${esc(v.phone)} • চলতি মাসে ${toBn(st.days)} দিন</div>
+        </div>
+        <div class="v-right">
+          <span class="badge badge-ok">জমা ${fmtTk(st.paid)}</span>
+          ${totalDue > 0 ? `<span class="badge badge-due">বাকি ${fmtTk(totalDue)}</span>` : `<span class="badge badge-accent">ক্লিয়ার</span>`}
+        </div>
+      </div>
+    `;
+  }).join('');
+}
+
+/* Vehicle Detail Popup */
+function openVehicleDetailModal(vid) {
+  const v = state.vehicles.find(x => x.id === vid);
+  if (!v) return;
+  const mk = currentMonthKey();
+  const st = getVehicleMonthStats(vid, mk);
+  const totalDue = getVehicleTotalDue(vid);
+  const allEntries = Object.keys(state.entries[vid] || {}).sort().reverse().map(dk => ({ dateIso: dk, ...state.entries[vid][dk] }));
+  const history = (state.payHistory[vid] || []).slice().reverse();
+
+  const entriesHtml = allEntries.length === 0
+    ? `<div class="empty-box">এখনো কোনো হিসাব এন্ট্রি নেই।<br/>উপরের <strong>"+ নতুন এন্ট্রি"</strong> বাটনে ক্লিক করে হিসাব যোগ করুন।</div>`
+    : allEntries.map(e => `
+      <div class="entry-card ${e.due>0?'has-due':''}" onclick="openDayEntryModal('${vid}', '${e.dateIso}')">
+        <div>
+          <div class="entry-date">${formatBnDate(e.dateIso)}</div>
+          <div class="entry-desc">${e.mode==='full'?'পার্কিং + চার্জ':'শুধু পার্কিং'} • বিল ${fmtTk(e.totalBill)} • জমা ${fmtTk(e.paid)}</div>
+        </div>
+        <div>${e.due > 0 ? `<span class="badge badge-due">বাকি ${fmtTk(e.due)}</span>` : `<span class="badge badge-ok">পরিশোধ</span>`}</div>
+      </div>
+    `).join('');
+
+  const histHtml = history.length === 0 ? '' : `
+    <div class="section-lbl">বকেয়া পরিশোধের ইতিহাস (তারিখ ও সময়সহ)</div>
+    ${history.map(h => `
+      <div class="pay-log-card">
+        <div>
+          <strong style="color:var(--primary-deep)">${fmtTk(h.amount)} জমা</strong>
+          <div class="v-sub">${formatBnDateTime(h.ts)}</div>
+        </div>
+        <button class="btn btn-danger btn-sm" onclick="confirmDeletePayLog('${vid}','${h.id}')">মুছুন</button>
+      </div>
+    `).join('')}
+  `;
+
+  openModal2(`🛺 ${v.number} — ${v.name}`, `
+    <div class="mini-strip" style="margin-bottom:12px">
+      <div><strong>${esc(v.name)}</strong><div class="v-sub">📞 ${esc(v.phone)}</div></div>
+      <div style="text-align:right">
+        <div class="badge badge-ok" style="margin-bottom:4px">চলতি মাসে জমা ${fmtTk(st.paid)}</div><br/>
+        <span class="badge ${totalDue>0?'badge-due':'badge-ok'}">মোট বাকি ${fmtTk(totalDue)}</span>
+      </div>
+    </div>
+
+    <div class="kpi-grid" style="margin-bottom:12px">
+      <button class="btn btn-primary" onclick="openDayEntryModal('${vid}', '${todayIso()}')">➕ নতুন এন্ট্রি</button>
+      <button class="btn btn-accent" onclick="openPdfPreviewModal('${vid}')">📄 PDF শেয়ার</button>
+    </div>
+
+    ${totalDue > 0 ? `<button class="btn btn-gold" style="margin-bottom:12px" onclick="openCollectDueModal('${vid}', true)">💰 বকেয়া আদায় করুন (${fmtTk(totalDue)})</button>` : ''}
+
+    <div class="section-lbl">সকল দিনের হিসাব (${toBn(allEntries.length)}টি)</div>
+    ${entriesHtml}
+    ${histHtml}
+
+    <button class="btn btn-danger" style="margin-top:14px" onclick="confirmDeleteVehicle('${vid}')">🗑️ এই গাড়িটি ডিলিট করুন</button>
+  `);
+}
+
+function confirmDeleteVehicle(vid) {
+  const v = state.vehicles.find(x => x.id === vid);
+  if (!v) return;
+  askConfirm(
+    'গাড়ি ডিলিট করবেন?',
+    `"${v.number} (${v.name})" এবং এর সব হিসাব স্থায়ীভাবে মুছে যাবে।`,
+    () => {
+      state.vehicles = state.vehicles.filter(x => x.id !== vid);
+      delete state.entries[vid];
+      delete state.payHistory[vid];
+      saveState();
+      renderDashboard();
+      closeModal2();
+      openVehicleListModal();
+      toast('গাড়ি ডিলিট করা হয়েছে');
+    }
+  );
+}
+function confirmDeletePayLog(vid, logId) {
+  askConfirm('রেকর্ড ডিলিট করবেন?', 'এই পরিশোধের রেকর্ডটি ইতিহাস থেকে মুছে যাবে।', () => {
+    state.payHistory[vid] = (state.payHistory[vid] || []).filter(h => h.id !== logId);
+    saveState();
+    toast('রেকর্ড মুছে ফেলা হয়েছে');
+    openVehicleDetailModal(vid);
+  });
+}
+
+/* Daily Entry Popup WITH Inline বকেয়া আদায়! */
+function openDayEntryModal(vid, defaultDateIso) {
+  const v = state.vehicles.find(x => x.id === vid);
+  if (!v) return;
+  const dk = defaultDateIso || todayIso();
+  const existing = (state.entries[vid] && state.entries[vid][dk]) || null;
+  tempDayMode = existing ? existing.mode : 'full';
+  const parkBill = existing ? existing.parkingBill : (state.settings.parkingRate !== '' ? state.settings.parkingRate : '');
+  const chgBill = existing ? existing.chargeBill : (tempDayMode === 'full' && state.settings.chargeRate !== '' ? state.settings.chargeRate : '');
+  const paidVal = existing ? existing.paid : '';
+  const prevDue = getVehicleTotalDue(vid);
+
+  openModal2(`✍️ হিসাব এন্ট্রি — ${v.number}`, `
+    <div class="field">
+      <label>তারিখ (আজকের তারিখ অটোমেটিক — চাইলে বদলান)</label>
+      <input id="de-date" type="date" class="input" value="${dk}" onchange="onEntryDateChange('${vid}', this.value)" />
+    </div>
+
+    <div class="choice-row">
+      <button type="button" id="pill-parking" class="choice-pill ${tempDayMode==='parking'?'active':''}" onclick="setDayMode('parking')">🅿️ পার্কিং</button>
+      <button type="button" id="pill-full" class="choice-pill ${tempDayMode==='full'?'active':''}" onclick="setDayMode('full')">🅿️ পার্কিং + ⚡ চার্জ</button>
+    </div>
+
+    <div class="kpi-grid" style="margin-bottom:12px">
+      <div class="field" style="margin:0"><label>পার্কিং বিল (৳)</label><input id="de-park" type="number" class="input" value="${parkBill}" placeholder="যেমন: ৫০" oninput="recalcDayBill()" /></div>
+      <div class="field" style="margin:0" id="de-chg-wrap"><label>চার্জ বিল (৳)</label><input id="de-chg" type="number" class="input" value="${chgBill}" placeholder="যেমন: ১৫০" oninput="recalcDayBill()" /></div>
+    </div>
+
+    <div class="mini-strip" style="margin-bottom:12px">
+      <strong>আজকের মোট বিল</strong>
+      <strong id="de-total-label" style="font-size:1.12em;color:var(--primary-deep)">${fmtTk((Number(parkBill)||0) + (tempDayMode==='full'?(Number(chgBill)||0):0))}</strong>
+    </div>
+
+    <div class="field">
+      <label>ডেইলি জমা (আজকের বিলের জমা, ৳)</label>
+      <input id="de-paid" type="number" class="input" value="${paidVal}" placeholder="জমার টাকা লিখুন" oninput="recalcDayDue()" />
+    </div>
+
+    <div class="mini-strip" style="margin-bottom:12px">
+      <span>আজকের বাকি থাকবে</span>
+      <strong id="de-due-label" style="color:var(--danger)">৳ ০</strong>
+    </div>
+
+    ${prevDue > 0 ? `
+      <div class="field" style="background:var(--gold-bg);padding:12px;border-radius:16px;border:1.5px solid #f59e0b">
+        <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:6px">
+          <label style="margin:0;color:#92400e">💰 বকেয়া আদায় (আগের বাকি আছে)</label>
+          <span class="badge badge-due">${fmtTk(prevDue)}</span>
+        </div>
+        <input id="de-prev-collect" type="number" class="input" placeholder="আগের বাকি থেকে কত টাকা দিচ্ছে? (যেমন: ৫০)" max="${prevDue}" />
+      </div>
+    ` : ''}
+
+    <button class="btn btn-primary" onclick="saveDayEntry('${vid}')">হিসাব সেভ করুন</button>
+    ${existing ? `<button class="btn btn-danger" style="margin-top:10px" onclick="confirmDeleteEntry('${vid}','${dk}')">🗑️ এই দিনের হিসাব ডিলিট করুন</button>` : ''}
+    <button class="btn btn-outline" style="margin-top:10px" onclick="openVehicleDetailModal('${vid}')">◀ গাড়ির বিবরণে ফিরুন</button>
+  `);
+  setDayMode(tempDayMode, true);
+  recalcDayDue();
+}
+function onEntryDateChange(vid, newDate) { if (newDate) openDayEntryModal(vid, newDate); }
+function setDayMode(mode, keepPaid = false) {
+  tempDayMode = mode;
+  document.getElementById('pill-parking').classList.toggle('active', mode === 'parking');
+  document.getElementById('pill-full').classList.toggle('active', mode === 'full');
+  const chgInput = document.getElementById('de-chg');
+  const chgWrap = document.getElementById('de-chg-wrap');
+  if (mode === 'parking') { chgWrap.style.opacity = '0.4'; chgInput.disabled = true; chgInput.value = ''; }
+  else { chgWrap.style.opacity = '1'; chgInput.disabled = false; if (state.settings.chargeRate !== '' && chgInput.value === '') chgInput.value = state.settings.chargeRate; }
+  recalcDayBill(keepPaid);
+}
+function recalcDayBill(keepPaid = false) {
+  const park = Number(document.getElementById('de-park')?.value) || 0;
+  const chg = tempDayMode === 'full' ? (Number(document.getElementById('de-chg')?.value) || 0) : 0;
+  const total = park + chg;
+  document.getElementById('de-total-label').textContent = fmtTk(total);
+  if (!keepPaid && total > 0 && document.getElementById('de-paid').value !== '') document.getElementById('de-paid').value = total;
+  recalcDayDue();
+}
+function recalcDayDue() {
+  const park = Number(document.getElementById('de-park')?.value) || 0;
+  const chg = tempDayMode === 'full' ? (Number(document.getElementById('de-chg')?.value) || 0) : 0;
+  const total = park + chg;
+  const paid = Number(document.getElementById('de-paid')?.value) || 0;
+  const due = Math.max(0, total - paid);
+  const el = document.getElementById('de-due-label');
+  el.textContent = fmtTk(due);
+  el.style.color = due > 0 ? 'var(--danger)' : 'var(--primary-deep)';
+}
+function saveDayEntry(vid) {
+  const dk = document.getElementById('de-date').value;
+  if (!dk) return toast('তারিখ সিলেক্ট করুন');
+  const park = Math.max(0, Number(document.getElementById('de-park').value) || 0);
+  const chg = tempDayMode === 'full' ? Math.max(0, Number(document.getElementById('de-chg').value) || 0) : 0;
+  const total = park + chg;
+  const paid = Math.max(0, Number(document.getElementById('de-paid').value) || 0);
+  const due = Math.max(0, total - paid);
+
+  // First collect any previous due entered inline
+  const prevCollectInput = document.getElementById('de-prev-collect');
+  let collected = 0;
+  if (prevCollectInput && Number(prevCollectInput.value) > 0) {
+    collected = deductDueFIFO(vid, Number(prevCollectInput.value), 'ডেইলি এন্ট্রির সাথে বকেয়া আদায়');
+  }
+
+  if (!state.entries[vid]) state.entries[vid] = {};
+  state.entries[vid][dk] = { mode: tempDayMode, parkingBill: park, chargeBill: chg, totalBill: total, paid, due };
+  saveState();
+  renderDashboard();
+  toast(collected > 0 ? `সেভ হয়েছে ও ${fmtTk(collected)} বকেয়া মাইনাস হয়েছে!` : 'দৈনিক হিসাব সেভ হয়েছে!');
+  openVehicleDetailModal(vid);
+}
+function confirmDeleteEntry(vid, dk) {
+  askConfirm('হিসাব ডিলিট করবেন?', `${formatBnDate(dk)} তারিখের হিসাবটি স্থায়ীভাবে মুছে যাবে।`, () => {
+    if (state.entries[vid]) delete state.entries[vid][dk];
+    saveState();
+    renderDashboard();
+    toast('হিসাব ডিলিট করা হয়েছে');
+    openVehicleDetailModal(vid);
+  });
+}
+
+/* 3. Due Ledger */
+function openDueModal() {
+  const dueList = state.vehicles
+    .map(v => ({ v, due: getVehicleTotalDue(v.id) }))
+    .filter(x => x.due > 0)
+    .sort((a, b) => b.due - a.due);
+  const totalDue = dueList.reduce((s, x) => s + x.due, 0);
+
+  let html = `
+    <div class="mini-strip" style="margin-bottom:14px">
+      <strong>সর্বমোট বকেয়া</strong>
+      <span class="badge badge-due" style="font-size:1em">${fmtTk(totalDue)}</span>
+    </div>
+  `;
+  if (dueList.length === 0) {
+    html += `<div class="empty-box">আলহামদুলিল্লাহ! বর্তমানে কোনো গাড়ির বাকি নেই।</div>`;
+  } else {
+    html += dueList.map(({ v, due }) => `
+      <div class="v-card" onclick="openCollectDueModal('${v.id}', false)">
+        <div class="v-avatar" style="background:linear-gradient(135deg,#f43f5e,#fb7185)">৳</div>
+        <div class="v-meta">
+          <div class="v-title">${esc(v.number)} • ${esc(v.name)}</div>
+          <div class="v-sub">📞 ${esc(v.phone)} • ক্লিক করে ইতিহাস ও জমা দেখুন</div>
+        </div>
+        <div class="v-right">
+          <span class="badge badge-due">${fmtTk(due)}</span>
+          <span class="badge badge-gold">জমা নিন ›</span>
+        </div>
+      </div>
+    `).join('');
+  }
+  openModal('📒 বাকি হিসাব', html);
+}
+function openCollectDueModal(vid, fromVehicleDetail) {
+  const v = state.vehicles.find(x => x.id === vid);
+  if (!v) return;
+  const due = getVehicleTotalDue(vid);
+  const history = (state.payHistory[vid] || []).slice().reverse();
+
+  openModal2(`💰 বকেয়া আদায় ও ইতিহাস — ${v.number}`, `
+    <div class="mini-strip" style="margin-bottom:14px">
+      <div><strong>${esc(v.name)}</strong><div class="v-sub">📞 ${esc(v.phone)}</div></div>
+      <span class="badge badge-due">মোট বাকি ${fmtTk(due)}</span>
+    </div>
+    ${due > 0 ? `
+      <div class="field"><label>জমার পরিমাণ (৳)</label><input id="cd-amt" type="number" class="input" placeholder="যেমন: ৫০" max="${due}" /></div>
+      <button class="btn btn-primary" onclick="submitCollectDue('${vid}', ${fromVehicleDetail})">টাকা জমা নিন ও মাইনাস করুন</button>
+      <button class="btn btn-danger" style="margin-top:10px" onclick="confirmClearAllDue('${vid}', ${fromVehicleDetail})">🗑️ সব বাকি ডিলিট/ক্লিয়ার করুন</button>
+    ` : `<div class="empty-box">এই গাড়ির কোনো বাকি নেই।</div>`}
+
+    <div class="section-lbl">পরিশোধের ইতিহাস (তারিখ ও সময়সহ)</div>
+    ${history.length === 0 ? `<div class="empty-box">এখনো কোনো বকেয়া পরিশোধের রেকর্ড নেই।</div>`
+      : history.map(h => `
+        <div class="pay-log-card">
+          <div>
+            <strong style="color:var(--primary-deep)">${fmtTk(h.amount)} জমা</strong>
+            <div class="v-sub">${formatBnDateTime(h.ts)}</div>
+          </div>
+          <span class="badge badge-ok">${esc(h.note || 'বকেয়া আদায়')}</span>
+        </div>
+      `).join('')}
+  `);
+}
+function submitCollectDue(vid, fromVehicleDetail) {
+  const amt = Number(document.getElementById('cd-amt').value) || 0;
+  if (amt <= 0) return toast('সঠিক জমার পরিমাণ দিন');
+  const taken = deductDueFIFO(vid, amt, 'বকেয়া আদায়');
+  saveState();
+  renderDashboard();
+  toast(fmtTk(taken) + ' তারিখ ও সময়সহ জমা হয়েছে!');
+  if (fromVehicleDetail) openVehicleDetailModal(vid);
+  else openCollectDueModal(vid, false);
+}
+function confirmClearAllDue(vid, fromVehicleDetail) {
+  askConfirm('সব বাকি ডিলিট করবেন?', 'এই গাড়ির সব বাকি শূন্য (৳ ০) করে দেওয়া হবে।', () => {
+    const map = state.entries[vid] || {};
+    for (const dk of Object.keys(map)) { map[dk].due = 0; }
+    saveState();
+    renderDashboard();
+    toast('সব বাকি ক্লিয়ার করা হয়েছে');
+    if (fromVehicleDetail) openVehicleDetailModal(vid);
+    else openDueModal();
+  });
+}
+
+/* A4 White-Page PDF Statement */
+function openPdfPreviewModal(vid) {
+  const v = state.vehicles.find(x => x.id === vid);
+  if (!v) return;
+  const mk = currentMonthKey();
+  const st = getVehicleMonthStats(vid, mk);
+  const totalDue = getVehicleTotalDue(vid);
+  const history = (state.payHistory[vid] || []).slice().reverse();
+  const logoSrc = document.querySelector('.brand-row img').getAttribute('src');
+  const rowsHtml = st.list.length === 0
+    ? `<tr><td colspan="6" style="text-align:center;color:#6b7280">এই মাসে কোনো এন্ট্রি নেই</td></tr>`
+    : st.list.map(e => `<tr><td>${formatBnDate(e.dateIso)}</td><td>${e.mode==='full'?'পার্কিং+চার্জ':'পার্কিং'}</td><td>${fmtTk(e.parkingBill)}</td><td>${fmtTk(e.chargeBill)}</td><td>${fmtTk(e.paid)}</td><td style="color:${e.due>0?'#be123c':'#047857'};font-weight:700">${fmtTk(e.due)}</td></tr>`).join('');
+  const histRows = history.length === 0 ? '' : `
+    <div style="margin-top:12px;font-weight:700;color:#065f46">বকেয়া আদায়ের ইতিহাস (তারিখ ও সময়)</div>
+    <table class="a4-table"><thead><tr><th>তারিখ ও সময়</th><th>পরিমাণ</th><th>মন্তব্য</th></tr></thead>
+    <tbody>${history.map(h => `<tr><td>${formatBnDateTime(h.ts)}</td><td>${fmtTk(h.amount)}</td><td>${esc(h.note||'বকেয়া আদায়')}</td></tr>`).join('')}</tbody></table>
+  `;
+  openModal2(`📄 A4 PDF রিপোর্ট — ${v.number}`, `
+    <div class="a4-paper">
+      <div class="a4-head">
+        <div style="display:flex;align-items:center;gap:10px">
+          <img src="${logoSrc}" alt="লোগো" />
+          <div><div class="a4-title">পারভেজ অটো গ্যারেজ</div><div style="font-size:0.86em;color:#4b5563">A4 মাসিক হিসাব স্টেটমেন্ট</div></div>
+        </div>
+        <div style="text-align:right;font-size:0.84em"><strong>${esc(v.number)}</strong><br/>${esc(v.name)}<br/>${esc(v.phone)}</div>
+      </div>
+      <div class="a4-sum">
+        <div><span style="color:#6b7280;font-size:0.84em">মোট বিল</span><br/><strong>${fmtTk(st.bill)}</strong></div>
+        <div><span style="color:#047857;font-size:0.84em">মোট জমা</span><br/><strong style="color:#047857">${fmtTk(st.paid)}</strong></div>
+        <div><span style="color:#be123c;font-size:0.84em">মোট বাকি</span><br/><strong style="color:#be123c">${fmtTk(totalDue)}</strong></div>
+      </div>
+      <table class="a4-table"><thead><tr><th>তারিখ</th><th>সেবা</th><th>পার্কিং</th><th>চার্জ</th><th>জমা</th><th>বাকি</th></tr></thead><tbody>${rowsHtml}</tbody></table>
+      ${histRows}
+      <div style="margin-top:16px;text-align:center;font-size:0.78em;color:#6b7280;border-top:1px dashed #d1d5db;padding-top:8px">পারভেজ অটো গ্যারেজ • সফটওয়্যার জেনারেটেড A4 কপি</div>
+    </div>
+    <div class="no-print" style="margin-top:14px;display:grid;grid-template-columns:1fr 1fr;gap:10px">
+      <button class="btn btn-primary" onclick="triggerPrintOrPdf('${v.number}')">🖨️ ${IS_PC_WEB ? 'A4 প্রিন্ট করুন' : 'PDF সেভ / প্রিন্ট'}</button>
+      <button class="btn btn-outline" onclick="openVehicleDetailModal('${vid}')">◀ ফিরে যান</button>
+    </div>
+  `);
+}
+function triggerPrintOrPdf(vehNum) {
+  if (window.AndroidBridge && typeof window.AndroidBridge.printA4Pdf === 'function') {
+    window.AndroidBridge.printA4Pdf('ParvezAutoGarage_' + vehNum);
+    return;
+  }
+  window.print();
+}
+
+/* 4. Settings (Theme, Font, Lock, Backup & PC-Mobile Sync!) */
+function openSettingsModal() {
+  const s = state.settings;
+  openModal('⚙️ সেটিংস ও কাস্টমাইজ', `
+    <div class="setting-row">
+      <div class="setting-info"><strong>কালার থিম</strong><span>পছন্দমতো রঙ বদলান</span></div>
+      <div class="theme-dots">
+        <div class="theme-dot ${s.theme==='light'?'active':''}" title="লাইট" style="background:linear-gradient(135deg,#fff,#6ee7b7)" onclick="setTheme('light')"></div>
+        <div class="theme-dot ${s.theme==='navy'?'active':''}" title="নেভি" style="background:linear-gradient(135deg,#dbeafe,#2563eb)" onclick="setTheme('navy')"></div>
+        <div class="theme-dot ${s.theme==='royal'?'active':''}" title="রয়্যাল" style="background:linear-gradient(135deg,#ede9fe,#7c3aed)" onclick="setTheme('royal')"></div>
+        <div class="theme-dot ${s.theme==='dark'?'active':''}" title="ডার্ক" style="background:linear-gradient(135deg,#10b981,#071318)" onclick="setTheme('dark')"></div>
+      </div>
+    </div>
+    <div class="setting-row">
+      <div class="setting-info"><strong>লেখার সাইজ</strong><span>ছোট, মাঝারি বা বড়</span></div>
+      <div class="seg-row">
+        <button class="seg-btn ${s.fontScale===0.9?'active':''}" onclick="setFontScale(0.9)">ছোট</button>
+        <button class="seg-btn ${s.fontScale===1?'active':''}" onclick="setFontScale(1)">মাঝারি</button>
+        <button class="seg-btn ${s.fontScale===1.12?'active':''}" onclick="setFontScale(1.12)">বড়</button>
+      </div>
+    </div>
+    <div class="setting-row">
+      <div class="setting-info"><strong>ফিঙ্গারপ্রিন্ট লক</strong><span>অ্যাপ খোলার সময় অটো চালু হবে</span></div>
+      <label class="switch"><input type="checkbox" ${s.fingerprint?'checked':''} onchange="toggleSetting('fingerprint', this.checked)" /><span class="slider"></span></label>
+    </div>
+    <div class="setting-row">
+      <div class="setting-info"><strong>অটো লক</strong><span>ব্যাকগ্রাউন্ডে গেলে নিজেই লক হবে</span></div>
+      <label class="switch"><input type="checkbox" ${s.autoLock?'checked':''} onchange="toggleSetting('autoLock', this.checked)" /><span class="slider"></span></label>
+    </div>
+    <div class="kpi-grid" style="margin:10px 0 12px">
+      <div class="field" style="margin:0"><label>ডিফল্ট পার্কিং বিল (৳)</label><input type="number" class="input" value="${s.parkingRate}" onchange="updateRate('parkingRate', this.value)" /></div>
+      <div class="field" style="margin:0"><label>ডিফল্ট চার্জ বিল (৳)</label><input type="number" class="input" value="${s.chargeRate}" onchange="updateRate('chargeRate', this.value)" /></div>
+    </div>
+    <button class="btn btn-accent" style="margin-bottom:10px" onclick="openPcSyncModal()">💻 কম্পিউটার ও মোবাইল সিঙ্ক</button>
+    <button class="btn btn-primary" onclick="openBackupModal()">☁️ ব্যাকআপ ও Google ড্রাইভ</button>
+    <button class="btn btn-danger" style="margin-top:10px" onclick="doLogout()">🚪 লগআউট করুন</button>
+  `);
+}
+function setTheme(t) { state.settings.theme = t; saveState(false); applyThemeAndFont(); openSettingsModal(); }
+function setFontScale(sc) { state.settings.fontScale = sc; saveState(false); applyThemeAndFont(); openSettingsModal(); }
+function toggleSetting(key, val) { state.settings[key] = val; saveState(false); toast('সেটিংস আপডেট হয়েছে'); }
+function updateRate(key, val) { state.settings[key] = Math.max(0, Number(val) || 0); saveState(false); toast('রেট সেভ হয়েছে'); }
+function doLogout() { closeModal(); lockAppNow(); }
+
+/* PC <-> Mobile Sync Modal (Inside Settings!) */
+function openPcSyncModal() {
+  const sy = state.sync;
+  const lastTxt = sy.lastSyncAt ? formatBnDateTime(sy.lastSyncAt) : 'এখনো সিঙ্ক হয়নি';
+  openModal2('💻 কম্পিউটার ও মোবাইল সিঙ্ক', `
+    <div class="mini-strip" style="margin-bottom:12px;background:#eff6ff;border-color:#93c5fd">
+      <div>
+        <strong style="color:#1e40af">🌐 কম্পিউটার ব্রাউজার লিংক (Chrome)</strong>
+        <div class="v-sub" id="phone-server-url" style="color:#1d4ed8;font-weight:700">${getPhoneServerUrlLabel()}</div>
+      </div>
+      <button class="btn btn-accent btn-sm" onclick="copyPhoneServerUrl()">কপি</button>
+    </div>
+    <div class="sync-code-box">
+      <div style="font-size:0.82em;color:var(--muted);font-weight:600;margin-bottom:4px">পেয়ারিং / কানেক্ট কোড</div>
+      <div class="sync-code">${esc(sy.pairingCode)}</div>
+      <div style="margin-top:8px;display:flex;gap:8px;justify-content:center">
+        <button class="btn btn-outline btn-sm" onclick="copySyncCode()">কোড কপি</button>
+        <button class="btn btn-gold btn-sm" onclick="regenSyncCode()">নতুন কোড</button>
+      </div>
+    </div>
+
+    <div class="mini-strip" style="margin-bottom:12px">
+      <div><strong>অফলাইন কিউ / স্ট্যাটাস</strong><div class="v-sub">শেষ সিঙ্ক: ${lastTxt}</div></div>
+      <span class="badge ${sy.pendingChanges>0?'badge-gold':'badge-ok'}">${sy.pendingChanges>0 ? toBn(sy.pendingChanges)+'টি পেন্ডিং' : 'সিঙ্কড'}</span>
+    </div>
+
+    <div class="field">
+      <label>একই Wi-Fi লোকাল সার্ভার (PC App IP)</label>
+      <input id="sy-lan" class="input" value="${esc(sy.lanUrl)}" placeholder="http://192.168.0.100:8080/sync" />
+    </div>
+    <div class="field">
+      <label>অনলাইন ক্লাউড সার্ভার URL (ভিন্ন নেটওয়ার্কের জন্য)</label>
+      <input id="sy-cloud" class="input" value="${esc(sy.cloudUrl)}" placeholder="https://your-sync-server.com/api/sync" />
+    </div>
+    <div class="setting-row">
+      <div class="setting-info"><strong>অটো সিঙ্ক (Wi-Fi/নেট এলে)</strong><span>অফলাইন কাজগুলো পরে অটো আপলোড হবে</span></div>
+      <label class="switch"><input type="checkbox" ${sy.autoSync?'checked':''} onchange="state.sync.autoSync=this.checked;saveState(false)" /><span class="slider"></span></label>
+    </div>
+
+    <button class="btn btn-accent" style="margin-bottom:10px" onclick="openQrScannerModal()">📷 QR কোড স্ক্যান করে PC লগইন করুন</button>
+    <button class="btn btn-primary" onclick="runSyncNow()">🔄 এখনই সিঙ্ক ও রিফ্রেশ করুন</button>
+    <p style="font-size:0.78em;color:var(--muted);margin-top:9px;line-height:1.4">
+      কম্পিউটার অ্যাপে একই <strong>পেয়ারিং কোড</strong> বসালে একই Wi-Fi বা অনলাইন সার্ভার দিয়ে মোবাইল ও কম্পিউটারের সব হিসাব একসাথে সিঙ্ক থাকবে।
+    </p>
+  `);
+}
+function getPhoneServerUrlLabel() {
+  try {
+    if (window.AndroidBridge && typeof window.AndroidBridge.getServerUrl === 'function') {
+      const u = window.AndroidBridge.getServerUrl();
+      if (u) return u;
+    }
+  } catch (e) {}
+  return 'http://192.168.0.105:8080 (একই Wi-Fi)';
+}
+function copyPhoneServerUrl() {
+  const u = getPhoneServerUrlLabel().split(' ')[0];
+  if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(u).catch(()=>{});
+  toast('লিংক কপি হয়েছে: ' + u);
+}
+function copySyncCode() {
+  const code = state.sync.pairingCode;
+  if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(code).catch(()=>{});
+  toast('কোড কপি হয়েছে: ' + code);
+}
+function regenSyncCode() {
+  state.sync.pairingCode = genSyncCode();
+  saveState(false);
+  openPcSyncModal();
+  toast('নতুন পেয়ারিং কোড তৈরি হয়েছে');
+}
+async function runSyncNow() {
+  const lan = document.getElementById('sy-lan').value.trim();
+  const cloud = document.getElementById('sy-cloud').value.trim();
+  state.sync.lanUrl = lan;
+  state.sync.cloudUrl = cloud;
+  saveState(false);
+
+  const targetUrl = cloud || lan;
+  if (window.AndroidBridge && typeof window.AndroidBridge.syncWithServer === 'function' && targetUrl) {
+    toast('সার্ভারের সাথে সিঙ্ক হচ্ছে...');
+    window.AndroidBridge.syncWithServer(targetUrl, state.sync.pairingCode, JSON.stringify(state));
+    return;
+  }
+  toast('লোকাল ডেটা সিঙ্ক প্রস্তুত! (কম্পিউটার অ্যাপ চালু করে কানেক্ট করুন)');
+}
+window.onSyncCompleted = function(success, msg, remoteJson) {
+  if (success) {
+    if (remoteJson) {
+      try {
+        const remote = JSON.parse(remoteJson);
+        if (remote && (remote.updatedAt || 0) > (state.updatedAt || 0)) state = mergeState(remote);
+      } catch (e) {}
+    }
+    state.sync.pendingChanges = 0;
+    state.sync.lastSyncAt = Date.now();
+    saveState(false);
+    renderDashboard();
+    toast('সিঙ্ক সফল হয়েছে!');
+    openPcSyncModal();
+  } else {
+    toast(msg || 'অফলাইনে আছে — ডেটা কিউতে সুরক্ষিত');
+  }
+};
+
+/* QR Code Scanner for Instant PC Login */
+function openQrScannerModal() {
+  if (window.AndroidBridge && typeof window.AndroidBridge.startQrScan === 'function') {
+    window.AndroidBridge.startQrScan();
+    return;
+  }
+  openModal2('📷 QR কোড স্ক্যান করে PC লগইন', `
+    <div style="text-align:center;padding:8px 4px">
+      <div style="background:#0f172a;color:#e2e8f0;border-radius:20px;padding:34px 16px;margin-bottom:14px;border:2px dashed #38bdf8">
+        <div style="font-size:2.4em;margin-bottom:8px">📷</div>
+        <div style="font-weight:700;margin-bottom:4px">ক্যামেরা দিয়ে PC-র QR কোড স্ক্যান করুন</div>
+        <div style="font-size:0.8em;color:#94a3b8">APK ভার্সনে সরাসরি ফোনের ক্যামেরা ওপেন হবে। স্ক্যান করলে সাথে সাথে PC লগইন ও সিঙ্ক হয়ে যাবে।</div>
+      </div>
+      <div class="field">
+        <label>অথবা QR লিংক / কোড পেস্ট করুন</label>
+        <input id="qr-manual-input" class="input" placeholder="যেমন: http://192.168.0.100:8080/sync|PG-123456" />
+      </div>
+      <button class="btn btn-primary" onclick="applyManualQr()">কানেক্ট ও লগইন করুন</button>
+      <button class="btn btn-outline" style="margin-top:10px" onclick="openPcSyncModal()">◀ সিঙ্ক মেনুতে ফিরুন</button>
+    </div>
+  `);
+}
+function applyManualQr() {
+  const val = (document.getElementById('qr-manual-input')?.value || '').trim();
+  if (!val) return toast('QR লিংক বা পেয়ারিং কোড দিন');
+  onQrScanned(val);
+}
+window.onQrScanned = function(qrText) {
+  try {
+    if (qrText.startsWith('PARVEZ_QR|')) {
+      const parts = qrText.split('|');
+      const ses = (parts[1] || '').trim();
+      if (window.AndroidBridge && typeof window.AndroidBridge.approveQrSession === 'function') {
+        window.AndroidBridge.approveQrSession(ses);
+        toast('কম্পিউটার লগইন অনুমোদিত হয়েছে!');
+        return;
+      }
+    }
+    let url = '', code = '';
+    if (qrText.includes('|')) {
+      const parts = qrText.split('|');
+      url = parts[0].trim(); code = (parts[1] || '').trim();
+    } else if (qrText.startsWith('http')) {
+      url = qrText.trim();
+    } else {
+      code = qrText.trim();
+    }
+    if (url) {
+      if (url.startsWith('https://')) state.sync.cloudUrl = url;
+      else state.sync.lanUrl = url;
+    }
+    if (code) state.sync.pairingCode = code;
+    saveState(false);
+    toast('QR স্ক্যান সফল! PC-র সাথে কানেক্ট হচ্ছে...');
+    openPcSyncModal();
+    if (url) setTimeout(runSyncNow, 400);
+  } catch (e) {
+    toast('QR কোড পড়া যায়নি!');
+  }
+};
+
+/* Backup & Restore */
+function openBackupModal() {
+  openModal2('☁️ ব্যাকআপ ও রিস্টোর', `
+    <div class="auth-card" style="padding:16px;margin-bottom:14px">
+      <p style="font-size:0.88em;color:var(--muted);margin-bottom:12px">অ্যাপ কেটে গেলেও আপনার সব গাড়ি, হিসাব ও পেমেন্ট ইতিহাস নিরাপদে রাখতে ব্যাকআপ করুন।</p>
+      <button class="btn btn-primary" onclick="exportPhoneBackup()">📱 ফোনে ব্যাকআপ সেভ করুন (.json)</button>
+      <button class="btn btn-gold" style="margin-top:10px" onclick="exportGoogleDriveBackup()">☁️ Google ড্রাইভে ব্যাকআপ পাঠান</button>
+    </div>
+    <div class="auth-card" style="padding:16px">
+      <strong style="display:block;margin-bottom:6px">📥 ব্যাকআপ রিস্টোর করুন</strong>
+      <input type="file" id="restore-file" accept=".json,application/json" style="display:none" onchange="handleRestoreFile(event)" />
+      <button class="btn btn-outline" onclick="document.getElementById('restore-file').click()">ব্যাকআপ ফাইল অ্যাড করুন</button>
+    </div>
+  `);
+}
+function exportPhoneBackup() {
+  const filename = 'ParvezAutoGarage_Backup_' + todayIso() + '.json';
+  const payload = JSON.stringify(state, null, 2);
+  if (window.AndroidBridge && typeof window.AndroidBridge.exportBackup === 'function') {
+    window.AndroidBridge.exportBackup(filename, payload); return;
+  }
+  const blob = new Blob([payload], { type: 'application/json' });
+  const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = filename; a.click();
+  toast('ব্যাকআপ ফাইল ডাউনলোড হয়েছে!');
+}
+function exportGoogleDriveBackup() {
+  const filename = 'ParvezAutoGarage_Backup_' + todayIso() + '.json';
+  const payload = JSON.stringify(state, null, 2);
+  if (window.AndroidBridge && typeof window.AndroidBridge.shareToGoogleDrive === 'function') {
+    window.AndroidBridge.shareToGoogleDrive(filename, payload); return;
+  }
+  exportPhoneBackup();
+  toast('APK ভার্সনে সরাসরি Google ড্রাইভ শেয়ার চালু হবে!');
+}
+function handleRestoreFile(evt) {
+  const file = evt.target.files && evt.target.files[0];
+  if (!file) return;
+  const reader = new FileReader();
+  reader.onload = function(e) {
+    try {
+      state = mergeState(JSON.parse(e.target.result));
+      saveState(false); applyThemeAndFont(); renderDashboard(); closeModal2(); closeModal();
+      toast('ব্যাকআপ সফলভাবে রিস্টোর হয়েছে!');
+    } catch (err) { toast('ভুল ব্যাকআপ ফাইল!'); }
+  };
+  reader.readAsText(file);
+}
+window.onBackupRestoredFromNative = function(jsonStr) {
+  try {
+    state = mergeState(JSON.parse(jsonStr));
+    saveState(false); applyThemeAndFont(); renderDashboard(); closeModal2(); closeModal();
+    toast('ব্যাকআপ সফলভাবে রিস্টোর হয়েছে!');
+  } catch (e) { toast('ব্যাকআপ ফাইল পড়া যায়নি!'); }
+};
+
+document.addEventListener('visibilitychange', () => {
+  if (document.hidden) lastHiddenAt = Date.now();
+  else if (state.account && state.settings.autoLock && lastHiddenAt > 0) {
+    if ((Date.now() - lastHiddenAt) / 1000 >= (state.settings.autoLockSec || 30)) lockAppNow();
+  }
+});
+
+startSplashThenAuth();
+</script>
+</body>
+</html>
