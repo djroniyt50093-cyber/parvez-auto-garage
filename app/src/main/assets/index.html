@@ -752,8 +752,28 @@ function mergeState(parsed) {
   };
 }
 const IS_PC_WEB = !(window.AndroidBridge && typeof window.AndroidBridge.loadData === 'function') && (window.location.protocol === 'http:' || window.location.protocol === 'https:') && window.location.port === '8080';
+const PC_TOKEN_KEY = 'parvez_pc_session_token';
 let pcQrSessionId = 'ses_' + Math.random().toString(36).slice(2, 10) + Date.now().toString(36);
 let pcQrPollTimer = null;
+let pcLiveSyncTimer = null;
+
+function getPcDeviceName() {
+  const ua = navigator.userAgent || '';
+  if (ua.includes('Windows')) return 'Chrome (Windows PC)';
+  if (ua.includes('Mac')) return 'Chrome (Mac)';
+  if (ua.includes('Linux')) return 'Chrome (Linux PC)';
+  return 'Web Browser';
+}
+
+function getPcToken() {
+  try { return localStorage.getItem(PC_TOKEN_KEY) || ''; } catch (e) { return ''; }
+}
+function setPcToken(tok) {
+  try {
+    if (tok) localStorage.setItem(PC_TOKEN_KEY, tok);
+    else localStorage.removeItem(PC_TOKEN_KEY);
+  } catch (e) {}
+}
 
 function saveState(markSyncDirty = true) {
   try {
@@ -766,15 +786,60 @@ function saveState(markSyncDirty = true) {
     } else if (IS_PC_WEB) {
       fetch('/sync', {
         method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
+        headers: {
+          'Content-Type': 'application/json; charset=UTF-8',
+          'X-PC-Token': getPcToken()
+        },
         body: serialized
-      }).then(() => {
-        state.sync.pendingChanges = 0;
+      }).then(r => r.json()).then(res => {
+        if (res && res.revoked) {
+          handlePcForcedLogout();
+        } else {
+          state.sync.pendingChanges = 0;
+        }
       }).catch(() => {
         toast('ফোনের সাথে কানেকশন পাওয়া যায়নি!');
       });
     }
   } catch (e) {}
+}
+
+window.onRemoteDataUpdated = function() {
+  try {
+    const fresh = loadState();
+    state = fresh;
+    localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+    if (document.getElementById('screen-dash').classList.contains('active')) {
+      renderDashboard();
+      if (document.getElementById('v-list-wrap')) renderVehicleListItems();
+    }
+  } catch (e) {}
+};
+
+function handlePcForcedLogout() {
+  clearInterval(pcLiveSyncTimer);
+  setPcToken('');
+  toast('মোবাইল থেকে এই কম্পিউটারটি লগআউট করা হয়েছে');
+  showPcLoginScreen();
+}
+
+function startPcLivePolling() {
+  clearInterval(pcLiveSyncTimer);
+  pcLiveSyncTimer = setInterval(() => {
+    const tok = getPcToken();
+    if (!tok) return;
+    fetch('/api/data?token=' + encodeURIComponent(tok))
+      .then(r => r.json())
+      .then(res => {
+        if (res && res.revoked) { handlePcForcedLogout(); return; }
+        if (res && res.account && (res.updatedAt || 0) > (state.updatedAt || 0)) {
+          state = mergeState(res);
+          localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+          renderDashboard();
+          if (document.getElementById('v-list-wrap')) renderVehicleListItems();
+        }
+      }).catch(() => {});
+  }, 3000);
 }
 
 function applyThemeAndFont() {
@@ -818,14 +883,26 @@ function startSplashThenAuth() {
   applyThemeAndFont();
   showScreen('screen-splash');
   if (IS_PC_WEB) {
-    fetch('/api/data')
+    const tok = getPcToken();
+    const url = tok ? '/api/data?token=' + encodeURIComponent(tok) : '/api/data';
+    fetch(url)
       .then(r => r.json())
       .then(remote => {
+        if (remote && remote.revoked) {
+          setPcToken('');
+          showPcLoginScreen();
+          return;
+        }
         if (remote && typeof remote === 'object' && remote.account) {
           state = mergeState(remote);
           localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
         }
-        showPcLoginScreen();
+        if (tok) {
+          openDashboard();
+          startPcLivePolling();
+        } else {
+          showPcLoginScreen();
+        }
       })
       .catch(() => showPcLoginScreen());
     return;
@@ -857,11 +934,14 @@ function showPcLoginScreen() {
       .then(res => {
         if (res && res.approved) {
           clearInterval(pcQrPollTimer);
-          fetch('/api/data').then(r => r.json()).then(remote => {
+          const tok = res.token || ('pc_' + Date.now().toString(36));
+          setPcToken(tok);
+          fetch('/api/data?token=' + encodeURIComponent(tok)).then(r => r.json()).then(remote => {
             if (remote && remote.account) state = mergeState(remote);
             toast('QR কোড দিয়ে লগইন সফল!');
             openDashboard();
-          }).catch(() => openDashboard());
+            startPcLivePolling();
+          }).catch(() => { openDashboard(); startPcLivePolling(); });
         }
       }).catch(() => {});
   }, 1500);
@@ -875,8 +955,20 @@ function doPcLogin() {
     return toast('মোবাইল নাম্বার বা পাসওয়ার্ড ভুল হয়েছে!');
   }
   clearInterval(pcQrPollTimer);
-  toast('কম্পিউটারে লগইন সফল হয়েছে!');
-  openDashboard();
+  fetch('/api/register-session', {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json; charset=UTF-8' },
+    body: JSON.stringify({ deviceName: getPcDeviceName() })
+  }).then(r => r.json()).then(res => {
+    if (res && res.token) setPcToken(res.token);
+    toast('কম্পিউটারে লগইন সফল হয়েছে!');
+    openDashboard();
+    startPcLivePolling();
+  }).catch(() => {
+    toast('কম্পিউটারে লগইন সফল হয়েছে!');
+    openDashboard();
+    startPcLivePolling();
+  });
 }
 function simulateRecentsRestart() { closeModal(); closeModal2(); closeConfirm(); startSplashThenAuth(); }
 
@@ -1482,9 +1574,54 @@ function setTheme(t) { state.settings.theme = t; saveState(false); applyThemeAnd
 function setFontScale(sc) { state.settings.fontScale = sc; saveState(false); applyThemeAndFont(); openSettingsModal(); }
 function toggleSetting(key, val) { state.settings[key] = val; saveState(false); toast('সেটিংস আপডেট হয়েছে'); }
 function updateRate(key, val) { state.settings[key] = Math.max(0, Number(val) || 0); saveState(false); toast('রেট সেভ হয়েছে'); }
-function doLogout() { closeModal(); lockAppNow(); }
+function doLogout() {
+  if (IS_PC_WEB) {
+    const tok = getPcToken();
+    clearInterval(pcLiveSyncTimer);
+    setPcToken('');
+    if (tok) fetch('/api/revoke-session?token=' + encodeURIComponent(tok), { method: 'POST' }).catch(()=>{});
+    closeModal();
+    showPcLoginScreen();
+    return;
+  }
+  closeModal();
+  lockAppNow();
+}
 
 /* PC <-> Mobile Sync Modal (Inside Settings!) */
+function renderConnectedPcs() {
+  const wrap = document.getElementById('connected-pcs-wrap');
+  if (!wrap) return;
+  let list = [];
+  try {
+    if (window.AndroidBridge && typeof window.AndroidBridge.getConnectedSessions === 'function') {
+      list = JSON.parse(window.AndroidBridge.getConnectedSessions() || '[]');
+    }
+  } catch (e) {}
+  if (!list.length) {
+    wrap.innerHTML = `<div class="mini-strip"><span style="color:var(--muted)">কোনো কম্পিউটার বর্তমানে লগইন নেই</span></div>`;
+    return;
+  }
+  wrap.innerHTML = `<div class="section-lbl" style="margin-top:0">সংযুক্ত কম্পিউটার ডিভাইস (${toBn(list.length)}টি)</div>` +
+    list.map(s => `
+      <div class="pay-log-card">
+        <div>
+          <strong>💻 ${esc(s.deviceName || 'PC Browser')}</strong>
+          <div class="v-sub">IP: ${esc(s.ip || '')} • ${formatBnDateTime(Number(s.loginTime) || Date.now())}</div>
+        </div>
+        <button class="btn btn-danger btn-sm" onclick="revokeConnectedPc('${esc(s.token)}')">লগআউট</button>
+      </div>
+    `).join('');
+}
+function revokeConnectedPc(tok) {
+  askConfirm('কম্পিউটার লগআউট করবেন?', 'এই কম্পিউটারটি সাথে সাথে লগআউট হয়ে যাবে।', () => {
+    if (window.AndroidBridge && typeof window.AndroidBridge.revokeSession === 'function') {
+      window.AndroidBridge.revokeSession(tok);
+    }
+    toast('কম্পিউটার ডিভাইস লগআউট করা হয়েছে');
+    renderConnectedPcs();
+  });
+}
 function openPcSyncModal() {
   const sy = state.sync;
   const lastTxt = sy.lastSyncAt ? formatBnDateTime(sy.lastSyncAt) : 'এখনো সিঙ্ক হয়নি';
@@ -1524,6 +1661,7 @@ function openPcSyncModal() {
     </div>
 
     <button class="btn btn-accent" style="margin-bottom:10px" onclick="openQrScannerModal()">📷 QR কোড স্ক্যান করে PC লগইন করুন</button>
+    <div id="connected-pcs-wrap" style="margin:12px 0"></div>
     <button class="btn btn-primary" onclick="runSyncNow()">🔄 এখনই সিঙ্ক ও রিফ্রেশ করুন</button>
     <p style="font-size:0.78em;color:var(--muted);margin-top:9px;line-height:1.4">
       কম্পিউটার অ্যাপে একই <strong>পেয়ারিং কোড</strong> বসালে একই Wi-Fi বা অনলাইন সার্ভার দিয়ে মোবাইল ও কম্পিউটারের সব হিসাব একসাথে সিঙ্ক থাকবে।

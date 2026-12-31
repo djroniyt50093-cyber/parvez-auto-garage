@@ -145,7 +145,7 @@ public class MainActivity extends AppCompatActivity {
         );
 
         localWebServer = new LocalWebServer(this, () -> runOnUiThread(() -> {
-            webView.evaluateJavascript("if(typeof renderDashboard==='function'){state=loadState();renderDashboard();}", null);
+            webView.evaluateJavascript("if(typeof window.onRemoteDataUpdated==='function'){window.onRemoteDataUpdated();}", null);
         }));
         localWebServer.start();
 
@@ -332,7 +332,17 @@ public class MainActivity extends AppCompatActivity {
 
         @JavascriptInterface
         public void approveQrSession(String sessionId) {
-            LocalWebServer.approveQrSession(sessionId);
+            LocalWebServer.approveQrSession(MainActivity.this, sessionId);
+        }
+
+        @JavascriptInterface
+        public String getConnectedSessions() {
+            return LocalWebServer.getSessionsJson(MainActivity.this);
+        }
+
+        @JavascriptInterface
+        public void revokeSession(String token) {
+            LocalWebServer.revokeSession(MainActivity.this, token);
         }
 
         @JavascriptInterface
