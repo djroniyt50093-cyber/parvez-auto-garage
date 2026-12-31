@@ -483,6 +483,28 @@
       #modal2-backdrop .modal-body { padding: 0 !important; overflow: visible !important; }
       .a4-paper { border: none !important; padding: 0 !important; }
     }
+
+    /* PC Fullscreen Desktop Mode (v1.0.1) */
+    body.pc-mode .outer-stage { padding: 0; align-items: stretch; justify-content: stretch; }
+    body.pc-mode .phone-frame {
+      max-width: 100% !important; width: 100% !important; height: 100vh !important;
+      border-radius: 0 !important; border: none !important; box-shadow: none !important;
+    }
+    body.pc-mode .dash-header { padding: 18px 36px; }
+    body.pc-mode .dash-body { max-width: 1120px; width: 100%; margin: 0 auto; padding: 26px 32px 36px; gap: 22px; }
+    body.pc-mode .summary-banner { padding: 22px 32px; }
+    body.pc-mode .summary-val { font-size: 2.15em; }
+    body.pc-mode .action-grid { grid-template-columns: repeat(4, 1fr); gap: 18px; }
+    body.pc-mode .tile { padding: 24px 20px; }
+    body.pc-mode .modal-backdrop { align-items: center; padding: 24px; }
+    body.pc-mode .modal-sheet {
+      max-width: 720px; max-height: 88vh; border-radius: 26px; border: 1.5px solid var(--border);
+    }
+    body.pc-mode .sheet-handle { display: none; }
+    @media (max-width: 900px) {
+      body.pc-mode .action-grid { grid-template-columns: repeat(2, 1fr); }
+    }
+
   </style>
 </head>
 <body>
@@ -620,6 +642,7 @@
           <span class="badge badge-gold" id="strip-vehicles">০টি গাড়ি</span>
         </div>
       </div>
+      </div>
     </div>
 
     <!-- Primary Popup Sheet -->
@@ -721,6 +744,7 @@ const DEFAULT_STATE = {
   vehicles: [],
   entries: {},
   payHistory: {},
+  manualDues: {},  // manualDues[vid] = [ { id, amount, desc, dateIso, ts, paid } ]
   updatedAt: Date.now()
 };
 
@@ -748,6 +772,7 @@ function mergeState(parsed) {
     vehicles: Array.isArray(parsed.vehicles) ? parsed.vehicles : [],
     entries: parsed.entries && typeof parsed.entries === 'object' ? parsed.entries : {},
     payHistory: parsed.payHistory && typeof parsed.payHistory === 'object' ? parsed.payHistory : {},
+    manualDues: parsed.manualDues && typeof parsed.manualDues === 'object' ? parsed.manualDues : {},
     updatedAt: parsed.updatedAt || Date.now()
   };
 }
@@ -970,7 +995,8 @@ function doPcLogin() {
     startPcLivePolling();
   });
 }
-function simulateRecentsRestart() { closeModal(); closeModal2(); closeConfirm(); startSplashThenAuth(); }
+function simulateRecentsRestart() { closeModal(); closeModal2(); closeConfirm(); if (IS_PC_WEB) document.body.classList.add('pc-mode');
+startSplashThenAuth(); }
 
 function doSignup() {
   const phone = toEnDigits(document.getElementById('su-phone').value).trim();
@@ -1030,7 +1056,8 @@ function triggerFingerprint() {
 }
 window.onFingerprintSuccess = function() { toast('ফিঙ্গারপ্রিন্ট সফল!'); openDashboard(); };
 window.onFingerprintFailed = function(msg) { toast(msg || 'পাসওয়ার্ড দিয়ে লগইন করুন'); };
-function lockAppNow() { closeModal(); closeModal2(); closeConfirm(); startSplashThenAuth(); }
+function lockAppNow() { closeModal(); closeModal2(); closeConfirm(); if (IS_PC_WEB) document.body.classList.add('pc-mode');
+startSplashThenAuth(); }
 
 function openDashboard() {
   applyThemeAndFont();
@@ -1056,12 +1083,24 @@ function getCurrentMonthTotals() {
       }
     }
   }
+  for (const vid of Object.keys(state.manualDues || {})) {
+    const arr = state.manualDues[vid] || [];
+    for (const m of arr) {
+      const rem = Math.max(0, (Number(m.amount) || 0) - (Number(m.paid) || 0));
+      if (rem > 0) {
+        totalDue += rem;
+        dueVehicles.add(vid);
+      }
+    }
+  }
   return { paid, totalDue, count, dueVehicleCount: dueVehicles.size };
 }
 function getVehicleTotalDue(vid) {
   const map = state.entries[vid] || {};
   let total = 0;
   for (const dk of Object.keys(map)) total += Number(map[dk].due) || 0;
+  const mArr = (state.manualDues && state.manualDues[vid]) || [];
+  for (const m of mArr) total += Math.max(0, (Number(m.amount) || 0) - (Number(m.paid) || 0));
   return total;
 }
 function getVehicleMonthStats(vid, mk) {
@@ -1094,6 +1133,16 @@ function deductDueFIFO(vid, amt, noteText) {
       const take = Math.min(e.due, remaining);
       e.due -= take;
       e.paid = (e.paid || 0) + take;
+      remaining -= take;
+    }
+  }
+  const mArr = (state.manualDues && state.manualDues[vid]) || [];
+  for (const m of mArr) {
+    if (remaining <= 0) break;
+    const rem = Math.max(0, (Number(m.amount) || 0) - (Number(m.paid) || 0));
+    if (rem > 0) {
+      const take = Math.min(rem, remaining);
+      m.paid = (Number(m.paid) || 0) + take;
       remaining -= take;
     }
   }
@@ -1259,6 +1308,7 @@ function confirmDeleteVehicle(vid) {
       state.vehicles = state.vehicles.filter(x => x.id !== vid);
       delete state.entries[vid];
       delete state.payHistory[vid];
+      if (state.manualDues) delete state.manualDues[vid];
       saveState();
       renderDashboard();
       closeModal2();
@@ -1407,10 +1457,11 @@ function openDueModal() {
   const totalDue = dueList.reduce((s, x) => s + x.due, 0);
 
   let html = `
-    <div class="mini-strip" style="margin-bottom:14px">
+    <div class="mini-strip" style="margin-bottom:12px">
       <strong>সর্বমোট বকেয়া</strong>
       <span class="badge badge-due" style="font-size:1em">${fmtTk(totalDue)}</span>
     </div>
+    <button class="btn btn-primary" style="margin-bottom:14px" onclick="openAddManualDueModal('')">➕ নতুন বাকি যোগ করুন (মাল/বিবরণসহ)</button>
   `;
   if (dueList.length === 0) {
     html += `<div class="empty-box">আলহামদুলিল্লাহ! বর্তমানে কোনো গাড়ির বাকি নেই।</div>`;
@@ -1436,18 +1487,36 @@ function openCollectDueModal(vid, fromVehicleDetail) {
   if (!v) return;
   const due = getVehicleTotalDue(vid);
   const history = (state.payHistory[vid] || []).slice().reverse();
+  const mList = ((state.manualDues && state.manualDues[vid]) || []).slice().reverse();
 
-  openModal2(`💰 বকেয়া আদায় ও ইতিহাস — ${v.number}`, `
-    <div class="mini-strip" style="margin-bottom:14px">
+  const mHtml = mList.length === 0 ? '' : `
+    <div class="section-lbl">যোগ করা বাকি ও মালের বিবরণ</div>
+    ${mList.map(m => {
+      const rem = Math.max(0, (Number(m.amount) || 0) - (Number(m.paid) || 0));
+      return `
+        <div class="pay-log-card" style="border-left:4px solid ${rem>0?'var(--danger)':'var(--primary)'}">
+          <div>
+            <strong style="color:var(--text)">${esc(m.desc || 'বাকি যোগ')}</strong>
+            <div class="v-sub">${formatBnDate(m.dateIso)} • মোট ${fmtTk(m.amount)} • বাকি ${fmtTk(rem)}</div>
+          </div>
+          <button class="btn btn-danger btn-sm" onclick="confirmDeleteManualDue('${vid}','${m.id}',${fromVehicleDetail})">মুছুন</button>
+        </div>
+      `;
+    }).join('')}
+  `;
+
+  openModal2(`📒 বাকি হিসাব — ${v.number}`, `
+    <div class="mini-strip" style="margin-bottom:12px">
       <div><strong>${esc(v.name)}</strong><div class="v-sub">📞 ${esc(v.phone)}</div></div>
       <span class="badge badge-due">মোট বাকি ${fmtTk(due)}</span>
     </div>
+    <button class="btn btn-gold" style="margin-bottom:12px" onclick="openAddManualDueModal('${vid}')">➕ আরও বাকি যোগ করুন (মাল/বিবরণসহ)</button>
     ${due > 0 ? `
-      <div class="field"><label>জমার পরিমাণ (৳)</label><input id="cd-amt" type="number" class="input" placeholder="যেমন: ৫০" max="${due}" /></div>
+      <div class="field"><label>টাকা জমা / মাইনাস করুন (৳)</label><input id="cd-amt" type="number" class="input" placeholder="কত টাকা জমা নিচ্ছেন?" max="${due}" /></div>
       <button class="btn btn-primary" onclick="submitCollectDue('${vid}', ${fromVehicleDetail})">টাকা জমা নিন ও মাইনাস করুন</button>
       <button class="btn btn-danger" style="margin-top:10px" onclick="confirmClearAllDue('${vid}', ${fromVehicleDetail})">🗑️ সব বাকি ডিলিট/ক্লিয়ার করুন</button>
     ` : `<div class="empty-box">এই গাড়ির কোনো বাকি নেই।</div>`}
-
+    ${mHtml}
     <div class="section-lbl">পরিশোধের ইতিহাস (তারিখ ও সময়সহ)</div>
     ${history.length === 0 ? `<div class="empty-box">এখনো কোনো বকেয়া পরিশোধের রেকর্ড নেই।</div>`
       : history.map(h => `
@@ -1460,6 +1529,68 @@ function openCollectDueModal(vid, fromVehicleDetail) {
         </div>
       `).join('')}
   `);
+}
+
+function openAddManualDueModal(preselectedVid) {
+  const opts = state.vehicles.map(v =>
+    `<option value="${v.id}" ${v.id===preselectedVid?'selected':''}>${esc(v.number)} — ${esc(v.name)} (${esc(v.phone)})</option>`
+  ).join('');
+  openModal2('➕ নতুন বাকি যোগ করুন', `
+    <div class="field">
+      <label>গাড়ি / কাস্টমার নির্বাচন করুন</label>
+      <select id="md-vid" class="input" onchange="toggleNewCustomerFields(this.value)">
+        ${opts}
+        <option value="__new__">➕ নতুন কাস্টমারের নাম লিখুন</option>
+      </select>
+    </div>
+    <div id="md-new-cust" style="display:${state.vehicles.length===0?'block':'none'}">
+      <div class="field"><label>কাস্টমারের নাম</label><input id="md-name" class="input" placeholder="যেমন: মোঃ জামাল" /></div>
+      <div class="field"><label>মোবাইল নাম্বার</label><input id="md-phone" type="tel" class="input" placeholder="017XXXXXXXX" oninput="this.value=toEnDigits(this.value)" /></div>
+      <div class="field"><label>গাড়ি / আইডি নাম্বার</label><input id="md-number" class="input" placeholder="যেমন: দোকান-1" oninput="this.value=toEnDigits(this.value)" /></div>
+    </div>
+    <div class="field"><label>তারিখ</label><input id="md-date" type="date" class="input" value="${todayIso()}" /></div>
+    <div class="field"><label>মালের বিবরণ / কারণ</label><input id="md-desc" class="input" placeholder="যেমন: ব্যাটারির পানি, চার্জার তার, ব্রেক শু" /></div>
+    <div class="field"><label>বাকির পরিমাণ (৳)</label><input id="md-amount" type="number" class="input" placeholder="টাকার পরিমাণ লিখুন" /></div>
+    <button class="btn btn-primary" onclick="submitManualDue()">বাকি খাতায় যোগ করুন</button>
+    <button class="btn btn-outline" style="margin-top:10px" onclick="openDueModal()">◀ বাকি হিসাবে ফিরুন</button>
+  `);
+}
+function toggleNewCustomerFields(val) {
+  document.getElementById('md-new-cust').style.display = (val === '__new__') ? 'block' : 'none';
+}
+function submitManualDue() {
+  let vid = document.getElementById('md-vid').value;
+  const dateIso = document.getElementById('md-date').value || todayIso();
+  const desc = (document.getElementById('md-desc').value || '').trim() || 'দোকানের বাকি';
+  const amount = Math.max(0, Number(document.getElementById('md-amount').value) || 0);
+  if (amount <= 0) return toast('সঠিক বাকির পরিমাণ দিন');
+
+  if (vid === '__new__' || !vid) {
+    const name = (document.getElementById('md-name').value || '').trim();
+    const phone = toEnDigits(document.getElementById('md-phone').value || '').trim();
+    const number = toEnDigits(document.getElementById('md-number').value || '').trim() || 'দোকান';
+    if (!name || !phone) return toast('কাস্টমারের নাম ও মোবাইল নাম্বার দিন');
+    vid = uid();
+    state.vehicles.unshift({ id: vid, name, phone, number });
+  }
+  if (!state.manualDues) state.manualDues = {};
+  if (!state.manualDues[vid]) state.manualDues[vid] = [];
+  state.manualDues[vid].push({ id: uid(), amount, desc, dateIso, ts: Date.now(), paid: 0 });
+  saveState();
+  renderDashboard();
+  toast(fmtTk(amount) + ' বাকি খাতায় যোগ হয়েছে!');
+  openDueModal();
+}
+function confirmDeleteManualDue(vid, mId, fromVehicleDetail) {
+  askConfirm('এই বাকিটি ডিলিট করবেন?', 'মালের বিবরণসহ এই বাকিটি স্থায়ীভাবে মুছে যাবে।', () => {
+    if (state.manualDues && state.manualDues[vid]) {
+      state.manualDues[vid] = state.manualDues[vid].filter(x => x.id !== mId);
+    }
+    saveState();
+    renderDashboard();
+    toast('বাকি ডিলিট করা হয়েছে');
+    openCollectDueModal(vid, fromVehicleDetail);
+  });
 }
 function submitCollectDue(vid, fromVehicleDetail) {
   const amt = Number(document.getElementById('cd-amt').value) || 0;
@@ -1475,6 +1606,7 @@ function confirmClearAllDue(vid, fromVehicleDetail) {
   askConfirm('সব বাকি ডিলিট করবেন?', 'এই গাড়ির সব বাকি শূন্য (৳ ০) করে দেওয়া হবে।', () => {
     const map = state.entries[vid] || {};
     for (const dk of Object.keys(map)) { map[dk].due = 0; }
+    if (state.manualDues && state.manualDues[vid]) { state.manualDues[vid].forEach(m => m.paid = m.amount); }
     saveState();
     renderDashboard();
     toast('সব বাকি ক্লিয়ার করা হয়েছে');
@@ -1566,8 +1698,9 @@ function openSettingsModal() {
       <div class="field" style="margin:0"><label>ডিফল্ট চার্জ বিল (৳)</label><input type="number" class="input" value="${s.chargeRate}" onchange="updateRate('chargeRate', this.value)" /></div>
     </div>
     <button class="btn btn-accent" style="margin-bottom:10px" onclick="openPcSyncModal()">💻 কম্পিউটার ও মোবাইল সিঙ্ক</button>
-    <button class="btn btn-primary" onclick="openBackupModal()">☁️ ব্যাকআপ ও Google ড্রাইভ</button>
+    <button class="btn btn-primary" onclick="openBackupModal()">☁️ ব্যাকআপ ও ফাইল রিস্টোর (অ্যাড)</button>
     <button class="btn btn-danger" style="margin-top:10px" onclick="doLogout()">🚪 লগআউট করুন</button>
+    <div style="text-align:center;font-size:0.78em;color:var(--muted);margin-top:12px">পারভেজ অটো গ্যারেজ • ভার্সন 1.0.1</div>
   `);
 }
 function setTheme(t) { state.settings.theme = t; saveState(false); applyThemeAndFont(); openSettingsModal(); }
@@ -1799,7 +1932,7 @@ function openBackupModal() {
     <div class="auth-card" style="padding:16px">
       <strong style="display:block;margin-bottom:6px">📥 ব্যাকআপ রিস্টোর করুন</strong>
       <input type="file" id="restore-file" accept=".json,application/json" style="display:none" onchange="handleRestoreFile(event)" />
-      <button class="btn btn-outline" onclick="document.getElementById('restore-file').click()">ব্যাকআপ ফাইল অ্যাড করুন</button>
+      <button class="btn btn-accent" onclick="triggerRestorePicker()">📥 ব্যাকআপ ফাইল অ্যাড ও রিস্টোর করুন</button>
     </div>
   `);
 }
@@ -1821,6 +1954,16 @@ function exportGoogleDriveBackup() {
   }
   exportPhoneBackup();
   toast('APK ভার্সনে সরাসরি Google ড্রাইভ শেয়ার চালু হবে!');
+}
+function triggerRestorePicker() {
+  if (window.AndroidBridge && typeof window.AndroidBridge.pickBackupFile === 'function') {
+    window.AndroidBridge.pickBackupFile();
+    return;
+  }
+  document.getElementById('restore-file').click();
+}
+function togglePreviewPcMode() {
+  document.body.classList.toggle('pc-mode');
 }
 function handleRestoreFile(evt) {
   const file = evt.target.files && evt.target.files[0];
@@ -1850,6 +1993,7 @@ document.addEventListener('visibilitychange', () => {
   }
 });
 
+if (IS_PC_WEB) document.body.classList.add('pc-mode');
 startSplashThenAuth();
 </script>
 </body>

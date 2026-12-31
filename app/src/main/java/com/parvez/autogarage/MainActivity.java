@@ -148,6 +148,10 @@ public class MainActivity extends AppCompatActivity {
             webView.evaluateJavascript("if(typeof window.onRemoteDataUpdated==='function'){window.onRemoteDataUpdated();}", null);
         }));
         localWebServer.start();
+        try {
+            Intent svc = new Intent(this, SyncForegroundService.class);
+            ContextCompat.startForegroundService(this, svc);
+        } catch (Exception ignored) {}
 
         webView.loadUrl("file:///android_asset/index.html");
     }
