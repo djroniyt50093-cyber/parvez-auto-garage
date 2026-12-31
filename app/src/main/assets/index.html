@@ -1283,9 +1283,10 @@ function openVehicleDetailModal(vid) {
       </div>
     </div>
 
-    <div class="kpi-grid" style="margin-bottom:12px">
-      <button class="btn btn-primary" onclick="openDayEntryModal('${vid}', '${todayIso()}')">➕ নতুন এন্ট্রি</button>
-      <button class="btn btn-accent" onclick="openPdfPreviewModal('${vid}')">📄 PDF শেয়ার</button>
+    <div style="display:grid;grid-template-columns:1fr 1fr 0.8fr;gap:8px;margin-bottom:12px">
+      <button class="btn btn-primary btn-sm" style="width:100%;padding:11px 8px" onclick="openDayEntryModal('${vid}', '${todayIso()}')">➕ নতুন এন্ট্রি</button>
+      <button class="btn btn-accent btn-sm" style="width:100%;padding:11px 8px" onclick="openPdfPreviewModal('${vid}')">📄 PDF শেয়ার</button>
+      <button class="btn btn-gold btn-sm" style="width:100%;padding:11px 8px" onclick="openEditVehicleModal('${vid}')">✏️ এডিট</button>
     </div>
 
     ${totalDue > 0 ? `<button class="btn btn-gold" style="margin-bottom:12px" onclick="openCollectDueModal('${vid}', true)">💰 বকেয়া আদায় করুন (${fmtTk(totalDue)})</button>` : ''}
@@ -1298,6 +1299,32 @@ function openVehicleDetailModal(vid) {
   `);
 }
 
+function openEditVehicleModal(vid) {
+  const v = state.vehicles.find(x => x.id === vid);
+  if (!v) return;
+  openModal2(`✏️ গাড়ির তথ্য এডিট করুন`, `
+    <div class="field"><label>গাড়ির মালিকের নাম</label><input id="ev-name" class="input" value="${esc(v.name)}" placeholder="মালিকের নাম" /></div>
+    <div class="field"><label>মোবাইল নাম্বার</label><input id="ev-phone" type="tel" class="input" value="${esc(v.phone)}" placeholder="017XXXXXXXX" oninput="this.value=toEnDigits(this.value)" /></div>
+    <div class="field"><label>গাড়ির নাম্বার</label><input id="ev-number" class="input" value="${esc(v.number)}" placeholder="যেমন: 105" oninput="this.value=toEnDigits(this.value)" /></div>
+    <button class="btn btn-primary" onclick="submitEditVehicle('${vid}')">পরিবর্তন সেভ করুন</button>
+    <button class="btn btn-outline" style="margin-top:10px" onclick="openVehicleDetailModal('${vid}')">◀ বাতিল করুন</button>
+  `);
+}
+function submitEditVehicle(vid) {
+  const v = state.vehicles.find(x => x.id === vid);
+  if (!v) return;
+  const name = document.getElementById('ev-name').value.trim();
+  const phone = toEnDigits(document.getElementById('ev-phone').value).trim();
+  const number = toEnDigits(document.getElementById('ev-number').value).trim();
+  if (!name || !phone || !number) return toast('সবগুলো তথ্য পূরণ করুন');
+  v.name = name;
+  v.phone = phone;
+  v.number = number;
+  saveState();
+  renderDashboard();
+  toast('গাড়ির তথ্য সফলভাবে আপডেট হয়েছে!');
+  openVehicleDetailModal(vid);
+}
 function confirmDeleteVehicle(vid) {
   const v = state.vehicles.find(x => x.id === vid);
   if (!v) return;
@@ -1619,34 +1646,65 @@ function confirmClearAllDue(vid, fromVehicleDetail) {
 function openPdfPreviewModal(vid) {
   const v = state.vehicles.find(x => x.id === vid);
   if (!v) return;
-  const mk = currentMonthKey();
-  const st = getVehicleMonthStats(vid, mk);
-  const totalDue = getVehicleTotalDue(vid);
+  const allDates = Object.keys(state.entries[vid] || {}).sort();
+  const list = allDates.map(dk => ({ dateIso: dk, ...state.entries[vid][dk] }));
+  let sumPark = 0, sumChg = 0, sumBill = 0, sumPaid = 0, sumEntryDue = 0;
+  list.forEach(e => {
+    sumPark += Number(e.parkingBill) || 0;
+    sumChg += Number(e.chargeBill) || 0;
+    sumBill += Number(e.totalBill) || 0;
+    sumPaid += Number(e.paid) || 0;
+    sumEntryDue += Number(e.due) || 0;
+  });
+  const mList = (state.manualDues && state.manualDues[vid]) || [];
+  let sumManualDue = 0;
+  mList.forEach(m => { sumManualDue += Math.max(0, (Number(m.amount) || 0) - (Number(m.paid) || 0)); });
+  const totalDue = sumEntryDue + sumManualDue;
   const history = (state.payHistory[vid] || []).slice().reverse();
   const logoSrc = document.querySelector('.brand-row img').getAttribute('src');
-  const rowsHtml = st.list.length === 0
-    ? `<tr><td colspan="6" style="text-align:center;color:#6b7280">এই মাসে কোনো এন্ট্রি নেই</td></tr>`
-    : st.list.map(e => `<tr><td>${formatBnDate(e.dateIso)}</td><td>${e.mode==='full'?'পার্কিং+চার্জ':'পার্কিং'}</td><td>${fmtTk(e.parkingBill)}</td><td>${fmtTk(e.chargeBill)}</td><td>${fmtTk(e.paid)}</td><td style="color:${e.due>0?'#be123c':'#047857'};font-weight:700">${fmtTk(e.due)}</td></tr>`).join('');
+
+  const rowsHtml = list.length === 0
+    ? `<tr><td colspan="7" style="text-align:center;color:#6b7280">এখনো কোনো দৈনিক এন্ট্রি নেই</td></tr>`
+    : list.map(e => `<tr><td>${formatBnDate(e.dateIso)}</td><td>${e.mode==='full'?'পার্কিং+চার্জ':'পার্কিং'}</td><td>${fmtTk(e.parkingBill)}</td><td>${fmtTk(e.chargeBill)}</td><td>${fmtTk(e.totalBill)}</td><td>${fmtTk(e.paid)}</td><td style="color:${e.due>0?'#be123c':'#047857'};font-weight:700">${fmtTk(e.due)}</td></tr>`).join('');
+
+  const manualRows = mList.length === 0 ? '' : `
+    <div style="margin-top:12px;font-weight:700;color:#92400e">যোগ করা অতিরিক্ত বাকি / মালের বিবরণ</div>
+    <table class="a4-table">
+      <thead><tr><th>তারিখ</th><th>বিবরণ</th><th>মোট</th><th>পরিশোধ</th><th>বাকি</th></tr></thead>
+      <tbody>${mList.map(m => {
+        const rem = Math.max(0, (Number(m.amount)||0) - (Number(m.paid)||0));
+        return `<tr><td>${formatBnDate(m.dateIso)}</td><td>${esc(m.desc||'বাকি')}</td><td>${fmtTk(m.amount)}</td><td>${fmtTk(m.paid||0)}</td><td style="color:${rem>0?'#be123c':'#047857'};font-weight:700">${fmtTk(rem)}</td></tr>`;
+      }).join('')}</tbody>
+    </table>
+  `;
+
   const histRows = history.length === 0 ? '' : `
     <div style="margin-top:12px;font-weight:700;color:#065f46">বকেয়া আদায়ের ইতিহাস (তারিখ ও সময়)</div>
     <table class="a4-table"><thead><tr><th>তারিখ ও সময়</th><th>পরিমাণ</th><th>মন্তব্য</th></tr></thead>
     <tbody>${history.map(h => `<tr><td>${formatBnDateTime(h.ts)}</td><td>${fmtTk(h.amount)}</td><td>${esc(h.note||'বকেয়া আদায়')}</td></tr>`).join('')}</tbody></table>
   `;
+
   openModal2(`📄 A4 PDF রিপোর্ট — ${v.number}`, `
     <div class="a4-paper">
       <div class="a4-head">
         <div style="display:flex;align-items:center;gap:10px">
           <img src="${logoSrc}" alt="লোগো" />
-          <div><div class="a4-title">পারভেজ অটো গ্যারেজ</div><div style="font-size:0.86em;color:#4b5563">A4 মাসিক হিসাব স্টেটমেন্ট</div></div>
+          <div><div class="a4-title">পারভেজ অটো গ্যারেজ</div><div style="font-size:0.86em;color:#4b5563">A4 সম্পূর্ণ হিসাব স্টেটমেন্ট (${toBn(list.length)} দিন)</div></div>
         </div>
         <div style="text-align:right;font-size:0.84em"><strong>${esc(v.number)}</strong><br/>${esc(v.name)}<br/>${esc(v.phone)}</div>
       </div>
-      <div class="a4-sum">
-        <div><span style="color:#6b7280;font-size:0.84em">মোট বিল</span><br/><strong>${fmtTk(st.bill)}</strong></div>
-        <div><span style="color:#047857;font-size:0.84em">মোট জমা</span><br/><strong style="color:#047857">${fmtTk(st.paid)}</strong></div>
-        <div><span style="color:#be123c;font-size:0.84em">মোট বাকি</span><br/><strong style="color:#be123c">${fmtTk(totalDue)}</strong></div>
+      <div class="a4-sum" style="grid-template-columns:repeat(4,1fr)">
+        <div><span style="color:#6b7280;font-size:0.8em">মোট দিন</span><br/><strong>${toBn(list.length)} দিন</strong></div>
+        <div><span style="color:#1e3a8a;font-size:0.8em">মোট বিল</span><br/><strong>${fmtTk(sumBill)}</strong></div>
+        <div><span style="color:#047857;font-size:0.8em">মোট জমা</span><br/><strong style="color:#047857">${fmtTk(sumPaid)}</strong></div>
+        <div><span style="color:#be123c;font-size:0.8em">মোট বাকি</span><br/><strong style="color:#be123c">${fmtTk(totalDue)}</strong></div>
       </div>
-      <table class="a4-table"><thead><tr><th>তারিখ</th><th>সেবা</th><th>পার্কিং</th><th>চার্জ</th><th>জমা</th><th>বাকি</th></tr></thead><tbody>${rowsHtml}</tbody></table>
+      <table class="a4-table">
+        <thead><tr><th>তারিখ</th><th>সেবা</th><th>পার্কিং</th><th>চার্জ</th><th>মোট</th><th>জমা</th><th>বাকি</th></tr></thead>
+        <tbody>${rowsHtml}</tbody>
+        ${list.length > 0 ? `<tfoot><tr style="background:#ecfdf5;font-weight:700"><td colspan="2">সর্বমোট (${toBn(list.length)} দিন)</td><td>${fmtTk(sumPark)}</td><td>${fmtTk(sumChg)}</td><td>${fmtTk(sumBill)}</td><td style="color:#047857">${fmtTk(sumPaid)}</td><td style="color:${sumEntryDue>0?'#be123c':'#047857'}">${fmtTk(sumEntryDue)}</td></tr></tfoot>` : ''}
+      </table>
+      ${manualRows}
       ${histRows}
       <div style="margin-top:16px;text-align:center;font-size:0.78em;color:#6b7280;border-top:1px dashed #d1d5db;padding-top:8px">পারভেজ অটো গ্যারেজ • সফটওয়্যার জেনারেটেড A4 কপি</div>
     </div>
@@ -1700,7 +1758,7 @@ function openSettingsModal() {
     <button class="btn btn-accent" style="margin-bottom:10px" onclick="openPcSyncModal()">💻 কম্পিউটার ও মোবাইল সিঙ্ক</button>
     <button class="btn btn-primary" onclick="openBackupModal()">☁️ ব্যাকআপ ও ফাইল রিস্টোর (অ্যাড)</button>
     <button class="btn btn-danger" style="margin-top:10px" onclick="doLogout()">🚪 লগআউট করুন</button>
-    <div style="text-align:center;font-size:0.78em;color:var(--muted);margin-top:12px">পারভেজ অটো গ্যারেজ • ভার্সন 1.0.1</div>
+    <div style="text-align:center;font-size:0.78em;color:var(--muted);margin-top:12px">পারভেজ অটো গ্যারেজ • ভার্সন 1.0.2</div>
   `);
 }
 function setTheme(t) { state.settings.theme = t; saveState(false); applyThemeAndFont(); openSettingsModal(); }
